@@ -1,10 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
-import { PrismaClient } from '@/generated/prisma'
+import { prisma } from '@/lib/prisma'
 import { z } from 'zod'
-
-const prisma = new PrismaClient()
 
 // Validation schema for updating tools
 const updateToolSchema = z.object({
@@ -19,11 +17,12 @@ const updateToolSchema = z.object({
 // GET /api/tools/[id] - Get a specific tool
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params
     const tool = await prisma.tool.findUnique({
-      where: { id: params.id },
+      where: { id },
       include: {
         owner: {
           select: {
@@ -105,11 +104,12 @@ export async function GET(
 // PUT /api/tools/[id] - Update a specific tool
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params
     const session = await getServerSession(authOptions)
-    
+
     if (!session?.user?.id) {
       return NextResponse.json(
         { error: 'Authentication required' },
@@ -119,7 +119,7 @@ export async function PUT(
 
     // Check if tool exists and user owns it
     const existingTool = await prisma.tool.findUnique({
-      where: { id: params.id },
+      where: { id },
       select: { ownerId: true }
     })
 
@@ -152,7 +152,7 @@ export async function PUT(
 
     // Update the tool
     const tool = await prisma.tool.update({
-      where: { id: params.id },
+      where: { id },
       data: updateData,
       include: {
         owner: {
@@ -205,11 +205,12 @@ export async function PUT(
 // DELETE /api/tools/[id] - Delete a specific tool
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params
     const session = await getServerSession(authOptions)
-    
+
     if (!session?.user?.id) {
       return NextResponse.json(
         { error: 'Authentication required' },
@@ -219,7 +220,7 @@ export async function DELETE(
 
     // Check if tool exists and user owns it
     const existingTool = await prisma.tool.findUnique({
-      where: { id: params.id },
+      where: { id },
       select: { 
         ownerId: true,
         borrowedTools: {
@@ -254,7 +255,7 @@ export async function DELETE(
 
     // Delete the tool
     await prisma.tool.delete({
-      where: { id: params.id }
+      where: { id }
     })
 
     return NextResponse.json({

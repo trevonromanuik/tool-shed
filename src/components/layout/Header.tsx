@@ -75,7 +75,7 @@ export default function Header() {
                 </Link>
                 <NotificationBell />
                 <div className="relative group">
-                  <button className="w-8 h-8 bg-secondary rounded-full flex items-center justify-center">
+                  <button className="w-8 h-8 bg-secondary rounded-full flex items-center justify-center cursor-pointer">
                     <span className="text-secondary-foreground text-sm font-medium">
                       {session.user?.name?.[0]?.toUpperCase() || 'U'}
                     </span>

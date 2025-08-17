@@ -11,9 +11,10 @@ const blockUserSchema = z.object({
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params
     const session = await getServerSession(authOptions)
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
@@ -24,7 +25,7 @@ export async function POST(
 
     const blockedUser = await BlockingService.blockUser({
       blockerId: session.user.id,
-      blockedId: params.id,
+      blockedId: id,
       reason: validatedData.reason,
     })
 
@@ -52,9 +53,10 @@ export async function POST(
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params
     const session = await getServerSession(authOptions)
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
@@ -62,7 +64,7 @@ export async function DELETE(
 
     const result = await BlockingService.unblockUser({
       blockerId: session.user.id,
-      blockedId: params.id,
+      blockedId: id,
     })
 
     return NextResponse.json(result)

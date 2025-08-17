@@ -11,9 +11,10 @@ const archiveConversationSchema = z.object({
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params
     const session = await getServerSession(authOptions)
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
@@ -25,7 +26,7 @@ export async function GET(
     const beforeMessageId = searchParams.get('beforeMessageId') || undefined
 
     const messages = await MessagingService.getMessages({
-      conversationId: params.id,
+      conversationId: id,
       userId: session.user.id,
       limit,
       offset,
@@ -49,9 +50,10 @@ export async function GET(
 
 export async function PATCH(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params
     const session = await getServerSession(authOptions)
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
@@ -61,7 +63,7 @@ export async function PATCH(
     const validatedData = archiveConversationSchema.parse(body)
 
     const conversation = await MessagingService.archiveConversation(
-      params.id,
+      id,
       session.user.id,
       validatedData.archive
     )
@@ -90,15 +92,16 @@ export async function PATCH(
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params
     const session = await getServerSession(authOptions)
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    await MessagingService.leaveConversation(params.id, session.user.id)
+    await MessagingService.leaveConversation(id, session.user.id)
 
     return NextResponse.json({ success: true })
   } catch (error) {

@@ -15,9 +15,10 @@ const borrowRequestSchema = z.object({
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params
     const session = await getServerSession(authOptions)
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
@@ -28,7 +29,7 @@ export async function POST(
 
     // Get the tool and its owner
     const tool = await prisma.tool.findUnique({
-      where: { id: params.id },
+      where: { id },
       include: {
         owner: {
           select: {

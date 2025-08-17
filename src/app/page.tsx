@@ -89,7 +89,7 @@ export default function Home() {
             Join thousands of neighbors who are already sharing tools and building stronger communities.
           </p>
           <Link
-            href="/register"
+            href="/auth/register"
             className="bg-primary text-primary-foreground px-8 py-3 rounded-lg hover:bg-primary/90 transition-colors font-medium inline-block"
           >
             Join Tool Shed Today

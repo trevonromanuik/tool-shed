@@ -1,10 +1,20 @@
 import '@testing-library/jest-dom'
 
-// Mock Prisma with jest-mock-extended
 const { mockDeep } = require('jest-mock-extended')
 
+// Mock PrismaAdapter to avoid broken import
+jest.mock('@auth/prisma-adapter', () => ({
+  PrismaAdapter: jest.fn(),
+}))
+
+// Mock Prisma client to avoid database access
 jest.mock('@/lib/prisma', () => ({
   prisma: mockDeep(),
+}))
+
+// Mock getServerSession because tests don't like it
+jest.mock('next-auth', () => ({
+  getServerSession: jest.fn(),
 }))
 
 // Mock Next.js router
@@ -70,17 +80,22 @@ global.IntersectionObserver = jest.fn().mockImplementation(() => ({
   disconnect: jest.fn(),
 }))
 
-// Mock window.matchMedia
-Object.defineProperty(window, 'matchMedia', {
-  writable: true,
-  value: jest.fn().mockImplementation(query => ({
-    matches: false,
-    media: query,
-    onchange: null,
-    addListener: jest.fn(), // deprecated
-    removeListener: jest.fn(), // deprecated
-    addEventListener: jest.fn(),
-    removeEventListener: jest.fn(),
-    dispatchEvent: jest.fn(),
-  })),
-})
+// Mock window.matchMedia (only in browser environment)
+if (typeof window !== 'undefined') {
+  Object.defineProperty(window, 'matchMedia', {
+    writable: true,
+    value: jest.fn().mockImplementation(query => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: jest.fn(), // deprecated
+      removeListener: jest.fn(), // deprecated
+      addEventListener: jest.fn(),
+      removeEventListener: jest.fn(),
+      dispatchEvent: jest.fn(),
+    })),
+  })
+}
+
+// Mock console.error to avoid polluting test output
+jest.spyOn(console, 'error').mockImplementation(() => {});

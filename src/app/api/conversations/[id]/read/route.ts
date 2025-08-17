@@ -11,9 +11,10 @@ const markAsReadSchema = z.object({
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params
     const session = await getServerSession(authOptions)
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
@@ -23,7 +24,7 @@ export async function POST(
     const validatedData = markAsReadSchema.parse(body)
 
     await MessagingService.markMessagesAsRead(
-      params.id,
+      id,
       session.user.id,
       validatedData.messageIds
     )

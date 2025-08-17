@@ -72,7 +72,7 @@ describe('Home Page', () => {
     expect(screen.getByText(/Join thousands of neighbors/)).toBeInTheDocument()
     
     const joinButton = screen.getByRole('link', { name: /join tool shed today/i })
-    expect(joinButton).toHaveAttribute('href', '/register')
+    expect(joinButton).toHaveAttribute('href', '/auth/register')
   })
 
   it('has proper semantic structure', () => {
