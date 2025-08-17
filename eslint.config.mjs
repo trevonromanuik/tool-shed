@@ -11,6 +11,19 @@ const compat = new FlatCompat({
 
 const eslintConfig = [
   ...compat.extends("next/core-web-vitals", "next/typescript"),
+  {
+    ignores: [
+      // Generated Prisma files
+      "src/generated/**/*",
+      "prisma/generated/**/*",
+      // Other generated files
+      "node_modules/**/*",
+      ".next/**/*",
+      "out/**/*",
+      "dist/**/*",
+      "build/**/*",
+    ],
+  },
 ];
 
 export default eslintConfig;

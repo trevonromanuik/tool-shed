@@ -1,0 +1,414 @@
+'use client'
+
+import { useState, useEffect } from 'react'
+import { useParams, useRouter } from 'next/navigation'
+import { useSession } from 'next-auth/react'
+import Image from 'next/image'
+import Link from 'next/link'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import BorrowRequestModal from '@/components/messaging/BorrowRequestModal'
+
+import { 
+  ArrowLeft,
+  Calendar,
+  MapPin,
+
+  Heart,
+  Share2,
+  MessageCircle,
+  Edit,
+  Trash2,
+  AlertTriangle,
+  CheckCircle,
+  XCircle,
+  Loader2
+} from 'lucide-react'
+
+interface ToolOwner {
+  id: string
+  name: string
+  email: string
+  bio?: string
+  location?: string
+  createdAt: string
+}
+
+interface ToolCategory {
+  id: string
+  name: string
+  description: string
+}
+
+interface BorrowedTool {
+  id: string
+  borrower: {
+    id: string
+    name: string
+  }
+}
+
+interface Tool {
+  id: string
+  name: string
+  description: string
+  images: string[]
+  tags: string[]
+  isAvailable: boolean
+  createdAt: string
+  updatedAt: string
+  owner: ToolOwner
+  category: ToolCategory
+  borrowedTools: BorrowedTool[]
+  _count: {
+    reviews: number
+    borrowedTools: number
+  }
+}
+
+export default function ToolDetailPage() {
+  const params = useParams()
+  const router = useRouter()
+  const { data: session } = useSession()
+  
+  const [tool, setTool] = useState<Tool | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [currentImageIndex, setCurrentImageIndex] = useState(0)
+  const [isLiked, setIsLiked] = useState(false)
+  const [showBorrowModal, setShowBorrowModal] = useState(false)
+
+  const toolId = params?.id as string
+
+  useEffect(() => {
+    const fetchTool = async () => {
+      try {
+        const response = await fetch(`/api/tools/${toolId}`)
+        if (response.ok) {
+          const data = await response.json()
+          setTool(data.tool)
+        } else if (response.status === 404) {
+          setError('Tool not found')
+        } else {
+          setError('Failed to load tool')
+        }
+      } catch (error) {
+        console.error('Error fetching tool:', error)
+        setError('Failed to load tool')
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    if (toolId) {
+      fetchTool()
+    }
+  }, [toolId])
+
+  const handleShare = async () => {
+    if (navigator.share && tool) {
+      try {
+        await navigator.share({
+          title: tool.name,
+          text: tool.description,
+          url: window.location.href
+        })
+      } catch {
+        // Fallback to copying to clipboard
+        navigator.clipboard.writeText(window.location.href)
+      }
+    } else {
+      navigator.clipboard.writeText(window.location.href)
+    }
+  }
+
+  const handleLike = () => {
+    setIsLiked(!isLiked)
+    // TODO: Implement like functionality with API
+  }
+
+  const handleBorrow = () => {
+    if (!session) {
+      router.push('/auth/signin?callbackUrl=' + encodeURIComponent(window.location.href))
+      return
+    }
+    setShowBorrowModal(true)
+  }
+
+  const handleContact = () => {
+    if (!session) {
+      router.push('/auth/signin?callbackUrl=' + encodeURIComponent(window.location.href))
+      return
+    }
+    // TODO: Implement messaging functionality
+    console.log('Contact owner:', tool?.owner.id)
+  }
+
+  const isOwner = session?.user?.id === tool?.owner.id
+
+  if (loading) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <div className="flex items-center justify-center min-h-[400px]">
+          <Loader2 className="h-8 w-8 animate-spin" />
+          <span className="ml-2">Loading tool...</span>
+        </div>
+      </div>
+    )
+  }
+
+  if (error || !tool) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <div className="text-center py-12">
+          <AlertTriangle className="h-16 w-16 mx-auto mb-4 text-muted-foreground" />
+          <h2 className="text-2xl font-semibold mb-2">Tool Not Found</h2>
+          <p className="text-muted-foreground mb-4">
+            {error || 'The tool you are looking for does not exist.'}
+          </p>
+          <Button onClick={() => router.back()}>
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Go Back
+          </Button>
+        </div>
+      </div>
+    )
+  }
+
+  const ownerInitials = tool.owner.name.split(' ').map(n => n[0]).join('').toUpperCase()
+  const primaryImage = tool.images?.[0] || '/images/tool-placeholder.jpg'
+
+  return (
+    <div className="container mx-auto px-4 py-8">
+      {/* Back Button */}
+      <Button 
+        variant="ghost" 
+        className="mb-6"
+        onClick={() => router.back()}
+      >
+        <ArrowLeft className="h-4 w-4 mr-2" />
+        Back to Browse
+      </Button>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        {/* Image Gallery */}
+        <div className="space-y-4">
+          <div className="relative aspect-square rounded-lg overflow-hidden bg-muted">
+            <Image
+              src={primaryImage}
+              alt={tool.name}
+              fill
+              className="object-cover"
+              priority
+            />
+            
+            {/* Status Badge */}
+            <div className="absolute top-4 left-4">
+              <Badge 
+                variant={tool.isAvailable ? "default" : "destructive"}
+                className="flex items-center space-x-1"
+              >
+                {tool.isAvailable ? (
+                  <CheckCircle className="h-3 w-3" />
+                ) : (
+                  <XCircle className="h-3 w-3" />
+                )}
+                <span>{tool.isAvailable ? 'Available' : 'Unavailable'}</span>
+              </Badge>
+            </div>
+
+            {/* Action Buttons */}
+            <div className="absolute top-4 right-4 flex space-x-2">
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={handleLike}
+              >
+                <Heart className={`h-4 w-4 ${isLiked ? 'fill-red-500 text-red-500' : ''}`} />
+              </Button>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={handleShare}
+              >
+                <Share2 className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+
+          {/* Thumbnail Gallery */}
+          {tool.images.length > 1 && (
+            <div className="flex space-x-2 overflow-x-auto">
+              {tool.images.map((image, index) => (
+                <button
+                  key={index}
+                  className={`relative w-20 h-20 rounded-lg overflow-hidden flex-shrink-0 border-2 ${
+                    index === currentImageIndex ? 'border-primary' : 'border-transparent'
+                  }`}
+                  onClick={() => setCurrentImageIndex(index)}
+                >
+                  <Image
+                    src={image}
+                    alt={`${tool.name} ${index + 1}`}
+                    fill
+                    className="object-cover"
+                  />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Tool Details */}
+        <div className="space-y-6">
+          {/* Header */}
+          <div>
+            <div className="flex items-start justify-between mb-2">
+              <h1 className="text-3xl font-bold">{tool.name}</h1>
+              {isOwner && (
+                <div className="flex space-x-2">
+                  <Link href={`/tools/${tool.id}/edit`}>
+                    <Button size="sm" variant="outline">
+                      <Edit className="h-4 w-4 mr-1" />
+                      Edit
+                    </Button>
+                  </Link>
+                  <Button size="sm" variant="outline">
+                    <Trash2 className="h-4 w-4 mr-1" />
+                    Delete
+                  </Button>
+                </div>
+              )}
+            </div>
+            
+            <Badge variant="outline" className="mb-4">
+              {tool.category.name}
+            </Badge>
+
+            <p className="text-muted-foreground leading-relaxed">
+              {tool.description}
+            </p>
+          </div>
+
+          {/* Tags */}
+          {tool.tags.length > 0 && (
+            <div>
+              <h3 className="font-semibold mb-2">Tags</h3>
+              <div className="flex flex-wrap gap-2">
+                {tool.tags.map((tag, index) => (
+                  <Badge key={index} variant="secondary">
+                    #{tag}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Action Buttons */}
+          {!isOwner && (
+            <div className="flex space-x-3">
+              <Button 
+                className="flex-1"
+                onClick={handleBorrow}
+                disabled={!tool.isAvailable}
+              >
+                {tool.isAvailable ? 'Request to Borrow' : 'Currently Unavailable'}
+              </Button>
+              <Button 
+                variant="outline"
+                onClick={handleContact}
+              >
+                <MessageCircle className="h-4 w-4 mr-2" />
+                Contact Owner
+              </Button>
+            </div>
+          )}
+
+          {/* Owner Information */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">Tool Owner</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="flex items-start space-x-4">
+                <Avatar className="h-12 w-12">
+                  <AvatarFallback>{ownerInitials}</AvatarFallback>
+                </Avatar>
+                <div className="flex-1">
+                  <h4 className="font-semibold">{tool.owner.name}</h4>
+                  {tool.owner.bio && (
+                    <p className="text-sm text-muted-foreground mt-1">
+                      {tool.owner.bio}
+                    </p>
+                  )}
+                  <div className="flex items-center space-x-4 mt-2 text-sm text-muted-foreground">
+                    {tool.owner.location && (
+                      <div className="flex items-center space-x-1">
+                        <MapPin className="h-3 w-3" />
+                        <span>{tool.owner.location}</span>
+                      </div>
+                    )}
+                    <div className="flex items-center space-x-1">
+                      <Calendar className="h-3 w-3" />
+                      <span>Member since {new Date(tool.owner.createdAt).getFullYear()}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Tool Stats */}
+          <Card>
+            <CardContent className="pt-6">
+              <div className="grid grid-cols-2 gap-4 text-center">
+                <div>
+                  <div className="text-2xl font-bold">{tool._count.borrowedTools}</div>
+                  <div className="text-sm text-muted-foreground">Times Borrowed</div>
+                </div>
+                <div>
+                  <div className="text-2xl font-bold">{tool._count.reviews}</div>
+                  <div className="text-sm text-muted-foreground">Reviews</div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Tool Information */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">Tool Information</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Added</span>
+                <span>{new Date(tool.createdAt).toLocaleDateString()}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Last Updated</span>
+                <span>{new Date(tool.updatedAt).toLocaleDateString()}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Category</span>
+                <span>{tool.category.name}</span>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+
+      {/* Borrow Request Modal */}
+      {tool && (
+        <BorrowRequestModal
+          isOpen={showBorrowModal}
+          onClose={() => setShowBorrowModal(false)}
+          toolId={tool.id}
+          toolName={tool.name}
+          toolOwnerName={tool.owner.name}
+        />
+      )}
+    </div>
+  )
+}

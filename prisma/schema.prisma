@@ -1,0 +1,419 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+// User model for authentication and profiles (US-001, US-002, US-003)
+model User {
+  id                String   @id @default(cuid())
+  email             String   @unique
+  emailVerified     DateTime?
+  name              String?
+  bio               String?
+  location          String?
+  profileImage      String?
+  hashedPassword    String?
+  isEmailVerified   Boolean  @default(false)
+  privacySettings   Json?    // Store privacy preferences as JSON
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  // Relations
+  accounts          Account[]
+  sessions          Session[]
+  ownedTools        Tool[]
+  borrowedTools     BorrowedTool[]
+  sentMessages      Message[] @relation("SentMessages")
+  conversations     ConversationParticipant[]
+  messageReadReceipts MessageReadReceipt[]
+  toolRequests      ToolRequest[]
+  givenReviews      Review[] @relation("ReviewGiver")
+  receivedReviews   Review[] @relation("ReviewReceiver")
+  notifications     Notification[]
+  blockedUsers      BlockedUser[] @relation("Blocker")
+  blockedByUsers    BlockedUser[] @relation("Blocked")
+  reportsMade       Report[] @relation("ReportsMade")
+  reportsReceived   Report[] @relation("ReportsReceived")
+  reportsReviewed   Report[] @relation("ReportsReviewed")
+  reviews           ToolReview[] @relation("UserReviews")
+
+  @@map("users")
+}
+
+// NextAuth.js required models
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verification_tokens")
+}
+
+// Tool categories for organization (US-004)
+model Category {
+  id          String @id @default(cuid())
+  name        String @unique
+  description String?
+  icon        String? // Icon name or URL
+  parentId    String?
+  parent      Category? @relation("CategoryHierarchy", fields: [parentId], references: [id])
+  children    Category[] @relation("CategoryHierarchy")
+  tools       Tool[]
+  toolRequests ToolRequest[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("categories")
+}
+
+// Tool model for tool listings (US-006, US-007, US-008, US-009, US-010)
+model Tool {
+  id                String        @id @default(cuid())
+  name              String
+  description       String
+  isAvailable       Boolean       @default(true)
+  images            String        // JSON string of image URLs
+  tags              String        @default("[]") // JSON string of tags
+  condition         ToolCondition @default(GOOD)
+  location          String?
+
+  // Relations
+  ownerId           String
+  owner             User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  categoryId        String
+  category          Category @relation(fields: [categoryId], references: [id])
+  borrowedTools     BorrowedTool[]
+  reviews           ToolReview[]
+  toolRequests      ToolRequestResponse[]
+  conversations     Conversation[]
+  reports           Report[]
+
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@map("tools")
+}
+
+// Borrowed tools tracking (US-009)
+model BorrowedTool {
+  id              String   @id @default(cuid())
+  toolId          String
+  borrowerId      String
+  borrowedAt      DateTime @default(now())
+  expectedReturnAt DateTime
+  actualReturnAt  DateTime?
+  status          BorrowStatus @default(BORROWED)
+  notes           String?
+
+  tool            Tool     @relation(fields: [toolId], references: [id], onDelete: Cascade)
+  borrower        User     @relation(fields: [borrowerId], references: [id], onDelete: Cascade)
+
+  @@map("borrowed_tools")
+}
+
+enum BorrowStatus {
+  BORROWED
+  RETURNED
+  OVERDUE
+  LOST_DAMAGED
+}
+
+// Messaging system (US-011, US-012, US-013)
+model Conversation {
+  id            String   @id @default(cuid())
+  toolId        String?  // Optional: conversation about a specific tool
+  title         String?  // Optional conversation title
+  lastMessageId String?  // Reference to the last message for quick access
+  isArchived    Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  participants  ConversationParticipant[]
+  messages      Message[]
+  tool          Tool?    @relation(fields: [toolId], references: [id])
+
+  @@map("conversations")
+}
+
+model ConversationParticipant {
+  id             String   @id @default(cuid())
+  conversationId String
+  userId         String
+  joinedAt       DateTime @default(now())
+  lastReadAt     DateTime @default(now())
+  isMuted        Boolean  @default(false)
+  leftAt         DateTime?
+
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user           User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([conversationId, userId])
+  @@map("conversation_participants")
+}
+
+model Message {
+  id             String      @id @default(cuid())
+  conversationId String
+  senderId       String
+  content        String
+  images         String      @default("[]") // JSON string of image URLs for photo sharing
+  messageType    MessageType @default(TEXT)
+  isEdited       Boolean     @default(false)
+  editedAt       DateTime?
+  replyToId      String?     // Reference to message being replied to
+  metadata       Json?       // Additional data for special message types
+  createdAt      DateTime    @default(now())
+
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender         User @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+  replyTo        Message? @relation("MessageReplies", fields: [replyToId], references: [id])
+  replies        Message[] @relation("MessageReplies")
+  readReceipts   MessageReadReceipt[]
+  reports        Report[]
+
+  @@map("messages")
+}
+
+// Message read receipts for tracking who has read what
+model MessageReadReceipt {
+  id        String   @id @default(cuid())
+  messageId String
+  userId    String
+  readAt    DateTime @default(now())
+
+  message   Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([messageId, userId])
+  @@map("message_read_receipts")
+}
+
+enum MessageType {
+  TEXT
+  BORROWING_REQUEST
+  APPROVAL
+  DECLINE
+  PHOTO
+  TEMPLATE
+  SYSTEM_MESSAGE
+}
+
+// Tool requests system (US-014, US-015, US-016, US-017)
+model ToolRequest {
+  id                String   @id @default(cuid())
+  title             String
+  description       String
+  categoryId        String?
+  images            String   // JSON string of photos or specifications
+  neededFrom        DateTime
+  neededUntil       DateTime
+  status            RequestStatus @default(ACTIVE)
+  expiresAt         DateTime
+
+  requesterId       String
+  requester         User     @relation(fields: [requesterId], references: [id], onDelete: Cascade)
+  category          Category? @relation(fields: [categoryId], references: [id])
+  responses         ToolRequestResponse[]
+
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@map("tool_requests")
+}
+
+enum RequestStatus {
+  ACTIVE
+  FULFILLED
+  EXPIRED
+  CANCELLED
+}
+
+model ToolRequestResponse {
+  id              String   @id @default(cuid())
+  requestId       String
+  toolId          String
+  message         String
+  proposedTerms   String?
+  createdAt       DateTime @default(now())
+
+  request         ToolRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  tool            Tool @relation(fields: [toolId], references: [id], onDelete: Cascade)
+
+  @@map("tool_request_responses")
+}
+
+// Reviews and ratings system (US-019)
+model Review {
+  id          String   @id @default(cuid())
+  rating      Int      // 1-5 stars
+  comment     String?
+  reviewType  ReviewType
+
+  giverId     String
+  receiverId  String
+  toolId      String?  // Optional: review about a specific tool transaction
+
+  giver       User     @relation("ReviewGiver", fields: [giverId], references: [id], onDelete: Cascade)
+  receiver    User     @relation("ReviewReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("reviews")
+}
+
+model ToolReview {
+  id          String   @id @default(cuid())
+  toolId      String
+  userId      String
+  rating      Int      // 1-5 stars
+  comment     String?
+
+  tool        Tool     @relation(fields: [toolId], references: [id], onDelete: Cascade)
+  user        User     @relation("UserReviews", fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("tool_reviews")
+}
+
+enum ReviewType {
+  BORROWER_REVIEW  // Owner reviewing borrower
+  LENDER_REVIEW    // Borrower reviewing owner
+  GENERAL_REVIEW   // General user review
+}
+
+// Notifications system (US-018)
+model Notification {
+  id          String   @id @default(cuid())
+  userId      String
+  title       String
+  message     String
+  type        NotificationType
+  isRead      Boolean  @default(false)
+  actionUrl   String?  // URL to navigate to when notification is clicked
+  metadata    Json?    // Additional data for the notification
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt   DateTime @default(now())
+
+  @@map("notifications")
+}
+
+enum NotificationType {
+  NEW_MESSAGE
+  BORROWING_REQUEST
+  TOOL_RETURN_REMINDER
+  TOOL_OVERDUE
+  NEW_TOOL_REQUEST
+  PROFILE_VIEW
+  TOOL_FAVORITE
+  REVIEW_RECEIVED
+}
+
+// User blocking system
+model BlockedUser {
+  id        String   @id @default(cuid())
+  blockerId String
+  blockedId String
+  reason    String?
+  createdAt DateTime @default(now())
+
+  blocker   User     @relation("Blocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked   User     @relation("Blocked", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  @@unique([blockerId, blockedId])
+  @@map("blocked_users")
+}
+
+// Reporting system for inappropriate behavior
+model Report {
+  id          String      @id @default(cuid())
+  reporterId  String      // User who is making the report
+  reportedId  String?     // User being reported (optional if reporting content)
+  toolId      String?     // Tool being reported (optional)
+  messageId   String?     // Message being reported (optional)
+  type        ReportType
+  reason      String      // Detailed reason for the report
+  description String?     // Additional description
+  status      ReportStatus @default(PENDING)
+  reviewedBy  String?     // Admin who reviewed the report
+  reviewedAt  DateTime?   // When the report was reviewed
+  resolution  String?     // Resolution notes
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  reporter    User @relation("ReportsMade", fields: [reporterId], references: [id], onDelete: Cascade)
+  reported    User? @relation("ReportsReceived", fields: [reportedId], references: [id], onDelete: Cascade)
+  tool        Tool? @relation(fields: [toolId], references: [id], onDelete: Cascade)
+  message     Message? @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  reviewer    User? @relation("ReportsReviewed", fields: [reviewedBy], references: [id], onDelete: SetNull)
+
+  @@map("reports")
+}
+
+enum ReportType {
+  INAPPROPRIATE_BEHAVIOR
+  SPAM
+  HARASSMENT
+  FAKE_LISTING
+  DAMAGED_TOOL
+  NOT_RETURNED
+  INAPPROPRIATE_CONTENT
+  OTHER
+}
+
+enum ReportStatus {
+  PENDING
+  UNDER_REVIEW
+  RESOLVED
+  DISMISSED
+}
+
+enum ToolCondition {
+  EXCELLENT
+  GOOD
+  FAIR
+  POOR
+}
