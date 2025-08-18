@@ -7,7 +7,7 @@ import {
   createRequest,
   createMockSession,
   createMockConversation,
-  createMockMessage
+  createMockMessage,
 } from '@/test/api-test-utils'
 
 // Mock MessagingService
@@ -23,7 +23,9 @@ jest.mock('@/lib/services/messaging', () => ({
 const mockGetServerSession = getMockGetServerSession()
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { MessagingService } = require('@/lib/services/messaging')
-const mockMessagingService = MessagingService as jest.Mocked<typeof MessagingService>
+const mockMessagingService = MessagingService as jest.Mocked<
+  typeof MessagingService
+>
 
 // Import route after mocks are set up
 import { GET, POST } from './route'
@@ -53,7 +55,7 @@ describe('/api/conversations', () => {
 
       const request = createRequest({
         method: 'GET',
-        url: 'http://localhost:3000/api/conversations'
+        url: 'http://localhost:3000/api/conversations',
       })
       const response = await GET(request)
       const data = await response.json()
@@ -76,7 +78,7 @@ describe('/api/conversations', () => {
 
       const request = createRequest({
         method: 'GET',
-        url: 'http://localhost:3000/api/conversations?limit=10&offset=20&includeArchived=true'
+        url: 'http://localhost:3000/api/conversations?limit=10&offset=20&includeArchived=true',
       })
       const response = await GET(request)
 
@@ -94,7 +96,7 @@ describe('/api/conversations', () => {
 
       const request = createRequest({
         method: 'GET',
-        url: 'http://localhost:3000/api/conversations'
+        url: 'http://localhost:3000/api/conversations',
       })
       const response = await GET(request)
       const data = await response.json()
@@ -107,11 +109,13 @@ describe('/api/conversations', () => {
       const mockSession = createMockSession()
       mockGetServerSession.mockResolvedValue(mockSession)
 
-      mockMessagingService.getConversations.mockRejectedValue(new Error('Service error'))
+      mockMessagingService.getConversations.mockRejectedValue(
+        new Error('Service error')
+      )
 
       const request = createRequest({
         method: 'GET',
-        url: 'http://localhost:3000/api/conversations'
+        url: 'http://localhost:3000/api/conversations',
       })
       const response = await GET(request)
       const data = await response.json()
@@ -265,7 +269,9 @@ describe('/api/conversations', () => {
       const mockSession = createMockSession()
       mockGetServerSession.mockResolvedValue(mockSession)
 
-      mockMessagingService.createConversation.mockRejectedValue(new Error('Service error'))
+      mockMessagingService.createConversation.mockRejectedValue(
+        new Error('Service error')
+      )
 
       const requestBody = {
         participantIds: ['user2'],

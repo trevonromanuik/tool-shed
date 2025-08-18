@@ -382,9 +382,9 @@ describe('ToolService', () => {
         updatedAt: new Date(),
       })
 
-      await expect(
-        ToolService.deleteTool('tool-1', 'user-1')
-      ).rejects.toThrow('Not authorized to delete this tool')
+      await expect(ToolService.deleteTool('tool-1', 'user-1')).rejects.toThrow(
+        'Not authorized to delete this tool'
+      )
     })
   })
 
@@ -437,9 +437,7 @@ describe('ToolService', () => {
 
   describe('searchTools', () => {
     it('should search tools with advanced filters', async () => {
-      const mockTools = [
-        { id: 'tool-1', name: 'Electric Drill' },
-      ]
+      const mockTools = [{ id: 'tool-1', name: 'Electric Drill' }]
 
       mockPrisma.tool.findMany.mockResolvedValue(mockTools)
 

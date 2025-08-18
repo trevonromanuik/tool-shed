@@ -9,7 +9,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { 
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -17,15 +17,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Checkbox } from '@/components/ui/checkbox'
-import { 
-  ArrowLeft,
-
-  X,
-  Plus,
-  Loader2,
-  AlertCircle,
-  CheckCircle
-} from 'lucide-react'
+import { X, Plus, Loader2, AlertCircle, CheckCircle } from 'lucide-react'
 
 interface Category {
   id: string
@@ -53,19 +45,19 @@ interface FormErrors {
 export default function AddToolPage() {
   const router = useRouter()
   const { status } = useSession()
-  
+
   const [categories, setCategories] = useState<Category[]>([])
   const [submitting, setSubmitting] = useState(false)
   const [errors, setErrors] = useState<FormErrors>({})
   const [success, setSuccess] = useState(false)
-  
+
   const [formData, setFormData] = useState<FormData>({
     name: '',
     description: '',
     categoryId: '',
     images: [],
     tags: [],
-    isAvailable: true
+    isAvailable: true,
   })
 
   const [newTag, setNewTag] = useState('')
@@ -74,7 +66,9 @@ export default function AddToolPage() {
   // Redirect if not authenticated
   useEffect(() => {
     if (status === 'unauthenticated') {
-      router.push('/auth/signin?callbackUrl=' + encodeURIComponent('/tools/add'))
+      router.push(
+        '/auth/signin?callbackUrl=' + encodeURIComponent('/tools/add')
+      )
     }
   }, [status, router])
 
@@ -95,7 +89,10 @@ export default function AddToolPage() {
     fetchCategories()
   }, [])
 
-  const handleInputChange = (field: keyof FormData, value: string | boolean) => {
+  const handleInputChange = (
+    field: keyof FormData,
+    value: string | boolean
+  ) => {
     setFormData(prev => ({ ...prev, [field]: value }))
     // Clear error when user starts typing
     if (errors[field as keyof FormErrors]) {
@@ -107,7 +104,7 @@ export default function AddToolPage() {
     if (imageUrl.trim() && !formData.images.includes(imageUrl.trim())) {
       setFormData(prev => ({
         ...prev,
-        images: [...prev.images, imageUrl.trim()]
+        images: [...prev.images, imageUrl.trim()],
       }))
       setImageUrl('')
     }
@@ -116,7 +113,7 @@ export default function AddToolPage() {
   const handleRemoveImage = (index: number) => {
     setFormData(prev => ({
       ...prev,
-      images: prev.images.filter((_, i) => i !== index)
+      images: prev.images.filter((_, i) => i !== index),
     }))
   }
 
@@ -125,7 +122,7 @@ export default function AddToolPage() {
     if (tag && !formData.tags.includes(tag)) {
       setFormData(prev => ({
         ...prev,
-        tags: [...prev.tags, tag]
+        tags: [...prev.tags, tag],
       }))
       setNewTag('')
     }
@@ -134,7 +131,7 @@ export default function AddToolPage() {
   const handleRemoveTag = (tagToRemove: string) => {
     setFormData(prev => ({
       ...prev,
-      tags: prev.tags.filter(tag => tag !== tagToRemove)
+      tags: prev.tags.filter(tag => tag !== tagToRemove),
     }))
   }
 
@@ -165,7 +162,7 @@ export default function AddToolPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    
+
     if (!validateForm()) {
       return
     }
@@ -228,9 +225,12 @@ export default function AddToolPage() {
       <div className="container mx-auto px-4 py-8">
         <div className="max-w-md mx-auto text-center py-12">
           <CheckCircle className="h-16 w-16 mx-auto mb-4 text-green-500" />
-          <h2 className="text-2xl font-semibold mb-2">Tool Added Successfully!</h2>
+          <h2 className="text-2xl font-semibold mb-2">
+            Tool Added Successfully!
+          </h2>
           <p className="text-muted-foreground mb-4">
-            Your tool has been added to the community. Redirecting to tool page...
+            Your tool has been added to the community. Redirecting to tool
+            page...
           </p>
           <Loader2 className="h-6 w-6 animate-spin mx-auto" />
         </div>
@@ -241,15 +241,7 @@ export default function AddToolPage() {
   return (
     <div className="container mx-auto px-4 py-8">
       {/* Header */}
-      <div className="flex items-center mb-8">
-        <Button 
-          variant="ghost" 
-          onClick={() => router.back()}
-          className="mr-4"
-        >
-          <ArrowLeft className="h-4 w-4 mr-2" />
-          Back
-        </Button>
+      <div className="max-w-2xl mx-auto mb-8">
         <div>
           <h1 className="text-3xl font-bold">Add New Tool</h1>
           <p className="text-muted-foreground mt-1">
@@ -272,7 +264,7 @@ export default function AddToolPage() {
                 <Input
                   id="name"
                   value={formData.name}
-                  onChange={(e) => handleInputChange('name', e.target.value)}
+                  onChange={e => handleInputChange('name', e.target.value)}
                   placeholder="e.g., DeWalt Circular Saw"
                   className={errors.name ? 'border-red-500' : ''}
                 />
@@ -287,15 +279,19 @@ export default function AddToolPage() {
               {/* Category */}
               <div className="space-y-2">
                 <Label htmlFor="category">Category *</Label>
-                <Select 
-                  value={formData.categoryId} 
-                  onValueChange={(value) => handleInputChange('categoryId', value)}
+                <Select
+                  value={formData.categoryId}
+                  onValueChange={value =>
+                    handleInputChange('categoryId', value)
+                  }
                 >
-                  <SelectTrigger className={errors.categoryId ? 'border-red-500' : ''}>
+                  <SelectTrigger
+                    className={errors.categoryId ? 'border-red-500' : ''}
+                  >
                     <SelectValue placeholder="Select a category" />
                   </SelectTrigger>
                   <SelectContent>
-                    {categories.map((category) => (
+                    {categories.map(category => (
                       <SelectItem key={category.id} value={category.id}>
                         {category.name}
                       </SelectItem>
@@ -316,7 +312,9 @@ export default function AddToolPage() {
                 <Textarea
                   id="description"
                   value={formData.description}
-                  onChange={(e) => handleInputChange('description', e.target.value)}
+                  onChange={e =>
+                    handleInputChange('description', e.target.value)
+                  }
                   placeholder="Describe your tool, its condition, and any special instructions..."
                   rows={4}
                   className={errors.description ? 'border-red-500' : ''}
@@ -344,12 +342,12 @@ export default function AddToolPage() {
               <div className="flex space-x-2">
                 <Input
                   value={imageUrl}
-                  onChange={(e) => setImageUrl(e.target.value)}
+                  onChange={e => setImageUrl(e.target.value)}
                   placeholder="Enter image URL"
                   className="flex-1"
                 />
-                <Button 
-                  type="button" 
+                <Button
+                  type="button"
                   onClick={handleAddImage}
                   disabled={!imageUrl.trim()}
                 >
@@ -361,8 +359,13 @@ export default function AddToolPage() {
               {formData.images.length > 0 && (
                 <div className="space-y-2">
                   {formData.images.map((image, index) => (
-                    <div key={index} className="flex items-center justify-between p-2 border rounded">
-                      <span className="text-sm truncate flex-1 mr-2">{image}</span>
+                    <div
+                      key={index}
+                      className="flex items-center justify-between p-2 border rounded"
+                    >
+                      <span className="text-sm truncate flex-1 mr-2">
+                        {image}
+                      </span>
                       <Button
                         type="button"
                         variant="ghost"
@@ -388,18 +391,18 @@ export default function AddToolPage() {
               <div className="flex space-x-2">
                 <Input
                   value={newTag}
-                  onChange={(e) => setNewTag(e.target.value)}
+                  onChange={e => setNewTag(e.target.value)}
                   placeholder="Add a tag (e.g., construction, woodworking)"
                   className="flex-1"
-                  onKeyPress={(e) => {
+                  onKeyPress={e => {
                     if (e.key === 'Enter') {
                       e.preventDefault()
                       handleAddTag()
                     }
                   }}
                 />
-                <Button 
-                  type="button" 
+                <Button
+                  type="button"
                   onClick={handleAddTag}
                   disabled={!newTag.trim()}
                 >
@@ -410,11 +413,15 @@ export default function AddToolPage() {
               {/* Tag List */}
               {formData.tags.length > 0 && (
                 <div className="flex flex-wrap gap-2">
-                  {formData.tags.map((tag) => (
-                    <Badge key={tag} variant="secondary" className="flex items-center space-x-1">
+                  {formData.tags.map(tag => (
+                    <Badge
+                      key={tag}
+                      variant="secondary"
+                      className="flex items-center space-x-1"
+                    >
                       <span>#{tag}</span>
-                      <X 
-                        className="h-3 w-3 cursor-pointer" 
+                      <X
+                        className="h-3 w-3 cursor-pointer"
                         onClick={() => handleRemoveTag(tag)}
                       />
                     </Badge>
@@ -434,25 +441,29 @@ export default function AddToolPage() {
                 <Checkbox
                   id="available"
                   checked={formData.isAvailable}
-                  onCheckedChange={(checked) => handleInputChange('isAvailable', checked as boolean)}
+                  onCheckedChange={checked =>
+                    handleInputChange('isAvailable', checked as boolean)
+                  }
                 />
-                <Label htmlFor="available">Tool is currently available for borrowing</Label>
+                <Label htmlFor="available">
+                  Tool is currently available for borrowing
+                </Label>
               </div>
             </CardContent>
           </Card>
 
           {/* Submit Button */}
           <div className="flex justify-end space-x-4">
-            <Button 
-              type="button" 
-              variant="outline" 
+            <Button
+              type="button"
+              variant="outline"
               onClick={() => router.back()}
               disabled={submitting}
             >
               Cancel
             </Button>
-            <Button 
-              type="submit" 
+            <Button
+              type="submit"
               disabled={submitting}
               className="min-w-[120px]"
             >

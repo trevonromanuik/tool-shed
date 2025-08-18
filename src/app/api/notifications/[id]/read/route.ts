@@ -22,7 +22,10 @@ export async function POST(
     })
 
     if (!notification) {
-      return NextResponse.json({ error: 'Notification not found' }, { status: 404 })
+      return NextResponse.json(
+        { error: 'Notification not found' },
+        { status: 404 }
+      )
     }
 
     const updatedNotification = await prisma.notification.update({

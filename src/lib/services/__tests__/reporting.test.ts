@@ -88,7 +88,9 @@ describe('ReportingService', () => {
           type: 'HARASSMENT',
           reason: 'Test reason',
         })
-      ).rejects.toThrow('Must specify at least one target (user, tool, or message) to report')
+      ).rejects.toThrow(
+        'Must specify at least one target (user, tool, or message) to report'
+      )
     })
 
     it('should throw error when trying to report yourself', async () => {
@@ -127,7 +129,9 @@ describe('ReportingService', () => {
           type: 'HARASSMENT',
           reason: 'Test reason',
         })
-      ).rejects.toThrow('You have already reported this within the last 24 hours')
+      ).rejects.toThrow(
+        'You have already reported this within the last 24 hours'
+      )
     })
   })
 
@@ -236,9 +240,9 @@ describe('ReportingService', () => {
     it('should return report statistics', async () => {
       mockPrisma.report.count
         .mockResolvedValueOnce(100) // total
-        .mockResolvedValueOnce(25)  // pending
-        .mockResolvedValueOnce(60)  // resolved
-        .mockResolvedValueOnce(15)  // dismissed
+        .mockResolvedValueOnce(25) // pending
+        .mockResolvedValueOnce(60) // resolved
+        .mockResolvedValueOnce(15) // dismissed
 
       mockPrisma.report.groupBy.mockResolvedValue([
         { type: 'HARASSMENT', _count: { id: 30 } },

@@ -387,11 +387,7 @@ describe('ReviewService', () => {
 
   describe('getAverageRating', () => {
     it('should calculate average rating for a tool', async () => {
-      const mockReviews = [
-        { rating: 5 },
-        { rating: 4 },
-        { rating: 3 },
-      ]
+      const mockReviews = [{ rating: 5 }, { rating: 4 }, { rating: 3 }]
 
       mockPrisma.toolReview.findMany.mockResolvedValue(mockReviews)
 

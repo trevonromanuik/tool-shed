@@ -14,7 +14,10 @@ export default function ConversationPage() {
   // Redirect to login if not authenticated
   useEffect(() => {
     if (status === 'unauthenticated') {
-      router.push('/auth/signin?callbackUrl=' + encodeURIComponent(`/messages/${conversationId}`))
+      router.push(
+        '/auth/signin?callbackUrl=' +
+          encodeURIComponent(`/messages/${conversationId}`)
+      )
     }
   }, [status, router, conversationId])
 
@@ -36,10 +39,7 @@ export default function ConversationPage() {
 
   return (
     <div className="h-screen bg-white">
-      <ChatInterface
-        conversationId={conversationId}
-        onBack={handleBack}
-      />
+      <ChatInterface conversationId={conversationId} onBack={handleBack} />
     </div>
   )
 }

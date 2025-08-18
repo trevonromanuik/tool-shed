@@ -21,8 +21,12 @@ export async function GET(
     }
 
     const { searchParams } = new URL(request.url)
-    const limit = searchParams.get('limit') ? Number(searchParams.get('limit')) : 50
-    const offset = searchParams.get('offset') ? Number(searchParams.get('offset')) : 0
+    const limit = searchParams.get('limit')
+      ? Number(searchParams.get('limit'))
+      : 50
+    const offset = searchParams.get('offset')
+      ? Number(searchParams.get('offset'))
+      : 0
     const beforeMessageId = searchParams.get('beforeMessageId') || undefined
 
     const messages = await MessagingService.getMessages({
@@ -36,7 +40,7 @@ export async function GET(
     return NextResponse.json(messages)
   } catch (error) {
     console.error('Error fetching messages:', error)
-    
+
     if (error instanceof Error && error.message.includes('not a participant')) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
     }
@@ -71,12 +75,9 @@ export async function PATCH(
     return NextResponse.json(conversation)
   } catch (error) {
     console.error('Error updating conversation:', error)
-    
+
     if (error instanceof z.ZodError) {
-      return NextResponse.json(
-        formatZodError(error),
-        { status: 400 }
-      )
+      return NextResponse.json(formatZodError(error), { status: 400 })
     }
 
     if (error instanceof Error && error.message.includes('not a participant')) {
@@ -106,7 +107,7 @@ export async function DELETE(
     return NextResponse.json({ success: true })
   } catch (error) {
     console.error('Error leaving conversation:', error)
-    
+
     if (error instanceof Error && error.message.includes('not a participant')) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
     }

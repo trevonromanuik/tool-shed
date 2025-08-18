@@ -21,7 +21,11 @@ interface BorrowRequestMessageProps {
     }
   }
   conversationId: string
-  onResponse?: (messageId: string, response: 'approve' | 'decline', message?: string) => void
+  onResponse?: (
+    messageId: string,
+    response: 'approve' | 'decline',
+    message?: string
+  ) => void
 }
 
 export default function BorrowRequestMessage({
@@ -30,7 +34,9 @@ export default function BorrowRequestMessage({
 }: BorrowRequestMessageProps) {
   const { data: session } = useSession()
   const [showResponseForm, setShowResponseForm] = useState(false)
-  const [pendingResponse, setPendingResponse] = useState<'approve' | 'decline' | null>(null)
+  const [pendingResponse, setPendingResponse] = useState<
+    'approve' | 'decline' | null
+  >(null)
 
   const isOwner = session?.user?.id !== message.senderId
   const canRespond = isOwner && message.metadata?.status === 'pending'
@@ -86,7 +92,9 @@ export default function BorrowRequestMessage({
       window.location.reload()
     } catch (error) {
       console.error('Error submitting response:', error)
-      alert(error instanceof Error ? error.message : 'Failed to respond to request')
+      alert(
+        error instanceof Error ? error.message : 'Failed to respond to request'
+      )
     }
   }
 
@@ -122,13 +130,25 @@ export default function BorrowRequestMessage({
       {/* Header */}
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
-          <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          <svg
+            className="w-5 h-5 text-blue-600"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+            />
           </svg>
           <span className="font-medium text-blue-900">Borrowing Request</span>
         </div>
-        
-        <span className={`px-2 py-1 text-xs font-medium rounded-full border ${getStatusColor(message.metadata?.status)}`}>
+
+        <span
+          className={`px-2 py-1 text-xs font-medium rounded-full border ${getStatusColor(message.metadata?.status)}`}
+        >
           {getStatusText(message.metadata?.status)}
         </span>
       </div>
@@ -136,24 +156,29 @@ export default function BorrowRequestMessage({
       {/* Tool Info */}
       {message.metadata?.toolName && (
         <div className="mb-3">
-          <h4 className="font-medium text-gray-900">{message.metadata.toolName}</h4>
+          <h4 className="font-medium text-gray-900">
+            {message.metadata.toolName}
+          </h4>
         </div>
       )}
 
       {/* Dates */}
-      {message.metadata?.proposedStartDate && message.metadata?.proposedEndDate && (
-        <div className="mb-3 p-3 bg-white rounded border">
-          <div className="text-sm text-gray-600 mb-1">Proposed Dates:</div>
-          <div className="flex items-center gap-4 text-sm">
-            <div>
-              <span className="font-medium">From:</span> {formatDate(message.metadata.proposedStartDate)}
-            </div>
-            <div>
-              <span className="font-medium">To:</span> {formatDate(message.metadata.proposedEndDate)}
+      {message.metadata?.proposedStartDate &&
+        message.metadata?.proposedEndDate && (
+          <div className="mb-3 p-3 bg-white rounded border">
+            <div className="text-sm text-gray-600 mb-1">Proposed Dates:</div>
+            <div className="flex items-center gap-4 text-sm">
+              <div>
+                <span className="font-medium">From:</span>{' '}
+                {formatDate(message.metadata.proposedStartDate)}
+              </div>
+              <div>
+                <span className="font-medium">To:</span>{' '}
+                {formatDate(message.metadata.proposedEndDate)}
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
 
       {/* Message Content */}
       <div className="mb-3">
@@ -165,7 +190,9 @@ export default function BorrowRequestMessage({
       {message.metadata?.additionalNotes && (
         <div className="mb-3">
           <div className="text-sm text-gray-600 mb-1">Additional Notes:</div>
-          <p className="text-gray-900 text-sm">{message.metadata.additionalNotes}</p>
+          <p className="text-gray-900 text-sm">
+            {message.metadata.additionalNotes}
+          </p>
         </div>
       )}
 

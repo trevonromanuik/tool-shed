@@ -32,22 +32,16 @@ export async function POST(
     return NextResponse.json(blockedUser)
   } catch (error) {
     console.error('Error blocking user:', error)
-    
+
     if (error instanceof z.ZodError) {
-      return NextResponse.json(
-        formatZodError(error),
-        { status: 400 }
-      )
+      return NextResponse.json(formatZodError(error), { status: 400 })
     }
 
     if (error instanceof Error) {
       return NextResponse.json({ error: error.message }, { status: 400 })
     }
 
-    return NextResponse.json(
-      { error: 'Failed to block user' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'Failed to block user' }, { status: 500 })
   }
 }
 
@@ -70,7 +64,7 @@ export async function DELETE(
     return NextResponse.json(result)
   } catch (error) {
     console.error('Error unblocking user:', error)
-    
+
     if (error instanceof Error) {
       return NextResponse.json({ error: error.message }, { status: 400 })
     }

@@ -26,7 +26,9 @@ import { getServerSession } from 'next-auth'
 import { prisma } from '@/lib/prisma'
 
 const mockPrisma = prisma as DeepMockProxy<PrismaClient>
-const mockGetServerSession = getServerSession as jest.MockedFunction<typeof getServerSession>
+const mockGetServerSession = getServerSession as jest.MockedFunction<
+  typeof getServerSession
+>
 
 describe('/api/notifications/[id]/read', () => {
   beforeEach(() => {
@@ -63,9 +65,12 @@ describe('/api/notifications/[id]/read', () => {
       mockPrisma.notification.findFirst.mockResolvedValue(mockNotification)
       mockPrisma.notification.update.mockResolvedValue(mockUpdatedNotification)
 
-      const request = new NextRequest('http://localhost:3000/api/notifications/notif1/read', {
-        method: 'POST',
-      })
+      const request = new NextRequest(
+        'http://localhost:3000/api/notifications/notif1/read',
+        {
+          method: 'POST',
+        }
+      )
 
       const params = Promise.resolve({ id: 'notif1' })
       const response = await POST(request, { params })
@@ -88,9 +93,12 @@ describe('/api/notifications/[id]/read', () => {
     it('should return 401 when not authenticated', async () => {
       mockGetServerSession.mockResolvedValue(null)
 
-      const request = new NextRequest('http://localhost:3000/api/notifications/notif1/read', {
-        method: 'POST',
-      })
+      const request = new NextRequest(
+        'http://localhost:3000/api/notifications/notif1/read',
+        {
+          method: 'POST',
+        }
+      )
 
       const params = Promise.resolve({ id: 'notif1' })
       const response = await POST(request, { params })
@@ -108,9 +116,12 @@ describe('/api/notifications/[id]/read', () => {
 
       mockPrisma.notification.findFirst.mockResolvedValue(null)
 
-      const request = new NextRequest('http://localhost:3000/api/notifications/notif1/read', {
-        method: 'POST',
-      })
+      const request = new NextRequest(
+        'http://localhost:3000/api/notifications/notif1/read',
+        {
+          method: 'POST',
+        }
+      )
 
       const params = Promise.resolve({ id: 'notif1' })
       const response = await POST(request, { params })
@@ -129,9 +140,12 @@ describe('/api/notifications/[id]/read', () => {
       // Mock findFirst to return null (as if notification doesn't exist for this user)
       mockPrisma.notification.findFirst.mockResolvedValue(null)
 
-      const request = new NextRequest('http://localhost:3000/api/notifications/notif1/read', {
-        method: 'POST',
-      })
+      const request = new NextRequest(
+        'http://localhost:3000/api/notifications/notif1/read',
+        {
+          method: 'POST',
+        }
+      )
 
       const params = Promise.resolve({ id: 'notif1' })
       const response = await POST(request, { params })
@@ -153,11 +167,16 @@ describe('/api/notifications/[id]/read', () => {
       }
       mockGetServerSession.mockResolvedValue(mockSession)
 
-      mockPrisma.notification.findFirst.mockRejectedValue(new Error('Database error'))
+      mockPrisma.notification.findFirst.mockRejectedValue(
+        new Error('Database error')
+      )
 
-      const request = new NextRequest('http://localhost:3000/api/notifications/notif1/read', {
-        method: 'POST',
-      })
+      const request = new NextRequest(
+        'http://localhost:3000/api/notifications/notif1/read',
+        {
+          method: 'POST',
+        }
+      )
 
       const params = Promise.resolve({ id: 'notif1' })
       const response = await POST(request, { params })
@@ -187,11 +206,16 @@ describe('/api/notifications/[id]/read', () => {
       }
 
       mockPrisma.notification.findFirst.mockResolvedValue(mockNotification)
-      mockPrisma.notification.update.mockRejectedValue(new Error('Update error'))
+      mockPrisma.notification.update.mockRejectedValue(
+        new Error('Update error')
+      )
 
-      const request = new NextRequest('http://localhost:3000/api/notifications/notif1/read', {
-        method: 'POST',
-      })
+      const request = new NextRequest(
+        'http://localhost:3000/api/notifications/notif1/read',
+        {
+          method: 'POST',
+        }
+      )
 
       const params = Promise.resolve({ id: 'notif1' })
       const response = await POST(request, { params })

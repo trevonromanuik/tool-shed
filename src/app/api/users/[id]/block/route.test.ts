@@ -6,7 +6,7 @@ import {
   getMockGetServerSession,
   createRequest,
   createMockSession,
-  createAsyncParams
+  createAsyncParams,
 } from '@/test/api-test-utils'
 
 // Mock BlockingService
@@ -19,7 +19,7 @@ jest.mock('@/lib/services/blocking', () => ({
 
 // Mock validation utils
 jest.mock('@/lib/utils/validation', () => ({
-  formatZodError: jest.fn((error) => ({
+  formatZodError: jest.fn(error => ({
     error: 'Validation failed',
     details: error.issues,
   })),
@@ -29,7 +29,9 @@ jest.mock('@/lib/utils/validation', () => ({
 const mockGetServerSession = getMockGetServerSession()
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { BlockingService } = require('@/lib/services/blocking')
-const mockBlockingService = BlockingService as jest.Mocked<typeof BlockingService>
+const mockBlockingService = BlockingService as jest.Mocked<
+  typeof BlockingService
+>
 
 // Import route after mocks are set up
 import { POST, DELETE } from './route'
@@ -131,7 +133,9 @@ describe('/api/users/[id]/block', () => {
       const mockSession = createMockSession()
       mockGetServerSession.mockResolvedValue(mockSession)
 
-      mockBlockingService.blockUser.mockRejectedValue(new Error('Service error'))
+      mockBlockingService.blockUser.mockRejectedValue(
+        new Error('Service error')
+      )
 
       const requestBody = {
         reason: 'Test reason',
@@ -201,7 +205,9 @@ describe('/api/users/[id]/block', () => {
       const mockSession = createMockSession()
       mockGetServerSession.mockResolvedValue(mockSession)
 
-      mockBlockingService.unblockUser.mockRejectedValue(new Error('Service error'))
+      mockBlockingService.unblockUser.mockRejectedValue(
+        new Error('Service error')
+      )
 
       const request = createRequest({
         method: 'DELETE',

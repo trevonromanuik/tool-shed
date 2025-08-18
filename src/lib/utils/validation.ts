@@ -13,6 +13,6 @@ export function getZodErrorDetails(error: ZodError) {
 export function formatZodError(error: ZodError) {
   return {
     error: 'Validation failed',
-    details: getZodErrorDetails(error)
+    details: getZodErrorDetails(error),
   }
 }

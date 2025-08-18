@@ -7,7 +7,7 @@ import {
   getMockPrisma,
   createRequest,
   createMockSession,
-  createAsyncParams
+  createAsyncParams,
 } from '@/test/api-test-utils'
 
 // Mock MessagingService
@@ -23,7 +23,9 @@ const mockGetServerSession = getMockGetServerSession()
 const mockPrisma = getMockPrisma()
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { MessagingService } = require('@/lib/services/messaging')
-const mockMessagingService = MessagingService as jest.Mocked<typeof MessagingService>
+const mockMessagingService = MessagingService as jest.Mocked<
+  typeof MessagingService
+>
 
 // Import route after mocks are set up
 import { POST } from './route'
@@ -64,7 +66,9 @@ describe('/api/tools/[id]/borrow-request', () => {
       }
 
       mockPrisma.tool.findUnique.mockResolvedValue(mockTool)
-      mockMessagingService.createConversation.mockResolvedValue(mockConversation)
+      mockMessagingService.createConversation.mockResolvedValue(
+        mockConversation
+      )
       mockMessagingService.sendMessage.mockResolvedValue(mockMessage)
       mockPrisma.notification.create.mockResolvedValue({
         id: 'notif1',
@@ -249,7 +253,9 @@ describe('/api/tools/[id]/borrow-request', () => {
       }
 
       mockPrisma.tool.findUnique.mockResolvedValue(mockTool)
-      mockMessagingService.createConversation.mockRejectedValue(new Error('Service error'))
+      mockMessagingService.createConversation.mockRejectedValue(
+        new Error('Service error')
+      )
 
       const requestBody = {
         message: 'I would like to borrow your hammer',

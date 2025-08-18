@@ -7,7 +7,7 @@ import {
   getMockPrisma,
   createRequest,
   createMockSession,
-  createAsyncParams
+  createAsyncParams,
 } from '@/test/api-test-utils'
 
 // Mock MessagingService
@@ -19,7 +19,7 @@ jest.mock('@/lib/services/messaging', () => ({
 
 // Mock validation utils
 jest.mock('@/lib/utils/validation', () => ({
-  formatZodError: jest.fn((error) => ({
+  formatZodError: jest.fn(error => ({
     error: 'Validation failed',
     details: error.issues,
   })),
@@ -30,7 +30,9 @@ const mockGetServerSession = getMockGetServerSession()
 const mockPrisma = getMockPrisma()
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { MessagingService } = require('@/lib/services/messaging')
-const mockMessagingService = MessagingService as jest.Mocked<typeof MessagingService>
+const mockMessagingService = MessagingService as jest.Mocked<
+  typeof MessagingService
+>
 
 // Import route after mocks are set up
 import { POST } from './route'
@@ -40,7 +42,11 @@ describe('/api/messages/[id]/respond', () => {
 
   describe('POST', () => {
     it('should approve a borrow request successfully', async () => {
-      const mockSession = createMockSession({ id: 'user2', name: 'Jane', email: 'jane@example.com' })
+      const mockSession = createMockSession({
+        id: 'user2',
+        name: 'Jane',
+        email: 'jane@example.com',
+      })
       mockGetServerSession.mockResolvedValue(mockSession)
 
       const mockOriginalMessage = {
@@ -160,7 +166,11 @@ describe('/api/messages/[id]/respond', () => {
     })
 
     it('should decline a borrow request successfully', async () => {
-      const mockSession = createMockSession({ id: 'user2', name: 'Jane', email: 'jane@example.com' })
+      const mockSession = createMockSession({
+        id: 'user2',
+        name: 'Jane',
+        email: 'jane@example.com',
+      })
       mockGetServerSession.mockResolvedValue(mockSession)
 
       const mockOriginalMessage = {
@@ -264,7 +274,11 @@ describe('/api/messages/[id]/respond', () => {
     })
 
     it('should return 404 when message not found', async () => {
-      const mockSession = createMockSession({ id: 'user2', name: 'Jane', email: 'jane@example.com' })
+      const mockSession = createMockSession({
+        id: 'user2',
+        name: 'Jane',
+        email: 'jane@example.com',
+      })
       mockGetServerSession.mockResolvedValue(mockSession)
 
       mockPrisma.message.findUnique.mockResolvedValue(null)
@@ -289,7 +303,11 @@ describe('/api/messages/[id]/respond', () => {
     })
 
     it('should return 403 when user is not the tool owner', async () => {
-      const mockSession = createMockSession({ id: 'user3', name: 'Bob', email: 'bob@example.com' })
+      const mockSession = createMockSession({
+        id: 'user3',
+        name: 'Bob',
+        email: 'bob@example.com',
+      })
       mockGetServerSession.mockResolvedValue(mockSession)
 
       const mockOriginalMessage = {
@@ -329,11 +347,17 @@ describe('/api/messages/[id]/respond', () => {
       const data = await response.json()
 
       expect(response.status).toBe(403)
-      expect(data).toEqual({ error: 'Only the tool owner can respond to this request' })
+      expect(data).toEqual({
+        error: 'Only the tool owner can respond to this request',
+      })
     })
 
     it('should return 400 for invalid data', async () => {
-      const mockSession = createMockSession({ id: 'user2', name: 'Jane', email: 'jane@example.com' })
+      const mockSession = createMockSession({
+        id: 'user2',
+        name: 'Jane',
+        email: 'jane@example.com',
+      })
       mockGetServerSession.mockResolvedValue(mockSession)
 
       const requestBody = {

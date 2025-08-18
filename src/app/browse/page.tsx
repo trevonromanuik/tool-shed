@@ -7,85 +7,47 @@ import ToolFilters from '@/components/tools/ToolFilters'
 import { Button } from '@/components/ui/button'
 import { Plus, Loader2 } from 'lucide-react'
 import Link from 'next/link'
-
-interface ToolOwner {
-  id: string
-  name: string
-  email: string
-}
-
-interface ToolCategory {
-  id: string
-  name: string
-}
-
-interface Tool {
-  id: string
-  name: string
-  description: string
-  images: string[]
-  tags: string[]
-  isAvailable: boolean
-  createdAt: string
-  owner: ToolOwner
-  category: ToolCategory
-  _count?: {
-    reviews: number
-  }
-}
-
-interface Category {
-  id: string
-  name: string
-  _count?: {
-    tools: number
-  }
-}
-
-interface Pagination {
-  page: number
-  limit: number
-  totalCount: number
-  totalPages: number
-  hasNext: boolean
-  hasPrev: boolean
-}
-
-interface FilterState {
-  search: string
-  categoryId: string
-  isAvailable: boolean | null
-  tags: string[]
-  location: string
-}
+import type { Tool, Category, FilterState, Pagination } from '@/app/types'
 
 export default function BrowseToolsPage() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  
+
   const [tools, setTools] = useState<Tool[]>([])
   const [categories, setCategories] = useState<Category[]>([])
   const [pagination, setPagination] = useState<Pagination | null>(null)
   const [loading, setLoading] = useState(true)
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid')
-  
+
   // Initialize filters from URL params
   const [filters, setFilters] = useState<FilterState>({
     search: searchParams?.get('search') || '',
     categoryId: searchParams?.get('category') || '',
-    isAvailable: searchParams?.get('available') === 'true' ? true :
-                 searchParams?.get('available') === 'false' ? false : null,
+    isAvailable:
+      searchParams?.get('available') === 'true'
+        ? true
+        : searchParams?.get('available') === 'false'
+          ? false
+          : null,
     tags: searchParams?.get('tags')?.split(',').filter(Boolean) || [],
     location: searchParams?.get('location') || '',
   })
 
   const [sortBy, setSortBy] = useState(searchParams?.get('sort') || 'newest')
-  const [currentPage, setCurrentPage] = useState(parseInt(searchParams?.get('page') || '1'))
+  const [currentPage, setCurrentPage] = useState(
+    parseInt(searchParams?.get('page') || '1')
+  )
 
   // Popular tags (could be fetched from API)
   const popularTags = [
-    'construction', 'woodworking', 'automotive', 'gardening', 
-    'power-tools', 'hand-tools', 'professional', 'diy'
+    'construction',
+    'woodworking',
+    'automotive',
+    'gardening',
+    'power-tools',
+    'hand-tools',
+    'professional',
+    'diy',
   ]
 
   // Fetch categories
@@ -111,13 +73,14 @@ export default function BrowseToolsPage() {
       setLoading(true)
       try {
         const params = new URLSearchParams()
-        
+
         params.set('page', currentPage.toString())
         params.set('limit', '12')
-        
+
         if (filters.search) params.set('search', filters.search)
         if (filters.categoryId) params.set('categoryId', filters.categoryId)
-        if (filters.isAvailable !== null) params.set('available', filters.isAvailable.toString())
+        if (filters.isAvailable !== null)
+          params.set('available', filters.isAvailable.toString())
         if (filters.location) params.set('location', filters.location)
         if (sortBy) params.set('sort', sortBy)
 
@@ -140,16 +103,19 @@ export default function BrowseToolsPage() {
   // Update URL when filters change
   useEffect(() => {
     const params = new URLSearchParams()
-    
+
     if (filters.search) params.set('search', filters.search)
     if (filters.categoryId) params.set('category', filters.categoryId)
-    if (filters.isAvailable !== null) params.set('available', filters.isAvailable.toString())
+    if (filters.isAvailable !== null)
+      params.set('available', filters.isAvailable.toString())
     if (filters.location) params.set('location', filters.location)
     if (filters.tags.length > 0) params.set('tags', filters.tags.join(','))
     if (sortBy !== 'newest') params.set('sort', sortBy)
     if (currentPage !== 1) params.set('page', currentPage.toString())
 
-    const newUrl = params.toString() ? `/browse?${params.toString()}` : '/browse'
+    const newUrl = params.toString()
+      ? `/browse?${params.toString()}`
+      : '/browse'
     router.replace(newUrl, { scroll: false })
   }, [filters, sortBy, currentPage, router])
 

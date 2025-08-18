@@ -1,6 +1,7 @@
 import { getServerSession } from 'next-auth'
 import { redirect } from 'next/navigation'
 import { authOptions } from '@/lib/auth'
+import Link from 'next/link'
 
 export default async function DashboardPage() {
   const session = await getServerSession(authOptions)
@@ -24,14 +25,18 @@ export default async function DashboardPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {/* Quick Stats */}
           <div className="bg-card border border-border rounded-lg p-6">
-            <h3 className="text-lg font-semibold text-foreground mb-4">Your Tools</h3>
+            <h3 className="text-lg font-semibold text-foreground mb-4">
+              Your Tools
+            </h3>
             <div className="space-y-2">
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Listed</span>
                 <span className="font-medium">0</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-muted-foreground">Currently Borrowed</span>
+                <span className="text-muted-foreground">
+                  Currently Borrowed
+                </span>
                 <span className="font-medium">0</span>
               </div>
               <div className="flex justify-between">
@@ -43,7 +48,9 @@ export default async function DashboardPage() {
 
           {/* Recent Activity */}
           <div className="bg-card border border-border rounded-lg p-6">
-            <h3 className="text-lg font-semibold text-foreground mb-4">Recent Activity</h3>
+            <h3 className="text-lg font-semibold text-foreground mb-4">
+              Recent Activity
+            </h3>
             <div className="text-center py-8">
               <p className="text-muted-foreground">No recent activity</p>
               <p className="text-sm text-muted-foreground mt-2">
@@ -54,26 +61,28 @@ export default async function DashboardPage() {
 
           {/* Quick Actions */}
           <div className="bg-card border border-border rounded-lg p-6">
-            <h3 className="text-lg font-semibold text-foreground mb-4">Quick Actions</h3>
+            <h3 className="text-lg font-semibold text-foreground mb-4">
+              Quick Actions
+            </h3>
             <div className="space-y-3">
-              <a
-                href="/add-tool"
+              <Link
+                href="/tools/add"
                 className="block w-full bg-primary text-primary-foreground text-center py-2 px-4 rounded-md hover:bg-primary/90 transition-colors"
               >
                 Add a Tool
-              </a>
-              <a
+              </Link>
+              <Link
                 href="/browse"
                 className="block w-full border border-border text-foreground text-center py-2 px-4 rounded-md hover:bg-muted transition-colors"
               >
                 Browse Tools
-              </a>
-              <a
+              </Link>
+              <Link
                 href="/requests"
                 className="block w-full border border-border text-foreground text-center py-2 px-4 rounded-md hover:bg-muted transition-colors"
               >
                 View Requests
-              </a>
+              </Link>
             </div>
           </div>
         </div>
@@ -84,8 +93,8 @@ export default async function DashboardPage() {
             Welcome to Tool Shed! 🛠️
           </h2>
           <p className="text-muted-foreground mb-4">
-            You&apos;re now part of a community that believes in sharing resources and building connections.
-            Here&apos;s how to get started:
+            You&apos;re now part of a community that believes in sharing
+            resources and building connections. Here&apos;s how to get started:
           </p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="text-center">
@@ -101,7 +110,9 @@ export default async function DashboardPage() {
               <div className="w-12 h-12 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-2">
                 <span className="text-2xl">🔍</span>
               </div>
-              <h3 className="font-medium text-foreground">2. Browse & Borrow</h3>
+              <h3 className="font-medium text-foreground">
+                2. Browse & Borrow
+              </h3>
               <p className="text-sm text-muted-foreground">
                 Find tools you need from community members
               </p>
@@ -110,7 +121,9 @@ export default async function DashboardPage() {
               <div className="w-12 h-12 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-2">
                 <span className="text-2xl">🤝</span>
               </div>
-              <h3 className="font-medium text-foreground">3. Connect & Share</h3>
+              <h3 className="font-medium text-foreground">
+                3. Connect & Share
+              </h3>
               <p className="text-sm text-muted-foreground">
                 Build relationships through tool sharing
               </p>

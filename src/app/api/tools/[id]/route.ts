@@ -6,8 +6,16 @@ import { z } from 'zod'
 
 // Validation schema for updating tools
 const updateToolSchema = z.object({
-  name: z.string().min(1, 'Tool name is required').max(100, 'Tool name too long').optional(),
-  description: z.string().min(10, 'Description must be at least 10 characters').max(1000, 'Description too long').optional(),
+  name: z
+    .string()
+    .min(1, 'Tool name is required')
+    .max(100, 'Tool name too long')
+    .optional(),
+  description: z
+    .string()
+    .min(10, 'Description must be at least 10 characters')
+    .max(1000, 'Description too long')
+    .optional(),
   categoryId: z.string().min(1, 'Category is required').optional(),
   images: z.array(z.string().url('Invalid image URL')).optional(),
   tags: z.array(z.string()).optional(),
@@ -32,14 +40,14 @@ export async function GET(
             bio: true,
             location: true,
             createdAt: true,
-          }
+          },
         },
         category: {
           select: {
             id: true,
             name: true,
             description: true,
-          }
+          },
         },
         reviews: {
           include: {
@@ -47,40 +55,37 @@ export async function GET(
               select: {
                 id: true,
                 name: true,
-              }
-            }
+              },
+            },
           },
           orderBy: {
-            createdAt: 'desc'
-          }
+            createdAt: 'desc',
+          },
         },
         borrowedTools: {
           where: {
-            status: 'BORROWED'
+            status: 'BORROWED',
           },
           include: {
             borrower: {
               select: {
                 id: true,
                 name: true,
-              }
-            }
-          }
+              },
+            },
+          },
         },
         _count: {
           select: {
             reviews: true,
             borrowedTools: true,
-          }
-        }
-      }
+          },
+        },
+      },
     })
 
     if (!tool) {
-      return NextResponse.json(
-        { error: 'Tool not found' },
-        { status: 404 }
-      )
+      return NextResponse.json({ error: 'Tool not found' }, { status: 404 })
     }
 
     // Parse JSON fields
@@ -91,13 +96,9 @@ export async function GET(
     }
 
     return NextResponse.json({ tool: toolWithParsedData })
-
   } catch (error) {
     console.error('Error fetching tool:', error)
-    return NextResponse.json(
-      { error: 'Failed to fetch tool' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'Failed to fetch tool' }, { status: 500 })
   }
 }
 
@@ -120,14 +121,11 @@ export async function PUT(
     // Check if tool exists and user owns it
     const existingTool = await prisma.tool.findUnique({
       where: { id },
-      select: { ownerId: true }
+      select: { ownerId: true },
     })
 
     if (!existingTool) {
-      return NextResponse.json(
-        { error: 'Tool not found' },
-        { status: 404 }
-      )
+      return NextResponse.json({ error: 'Tool not found' }, { status: 404 })
     }
 
     if (existingTool.ownerId !== session.user.id) {
@@ -142,13 +140,18 @@ export async function PUT(
 
     // Prepare update data
     const updateData: Record<string, unknown> = {}
-    
+
     if (validatedData.name !== undefined) updateData.name = validatedData.name
-    if (validatedData.description !== undefined) updateData.description = validatedData.description
-    if (validatedData.categoryId !== undefined) updateData.categoryId = validatedData.categoryId
-    if (validatedData.isAvailable !== undefined) updateData.isAvailable = validatedData.isAvailable
-    if (validatedData.images !== undefined) updateData.images = JSON.stringify(validatedData.images)
-    if (validatedData.tags !== undefined) updateData.tags = JSON.stringify(validatedData.tags)
+    if (validatedData.description !== undefined)
+      updateData.description = validatedData.description
+    if (validatedData.categoryId !== undefined)
+      updateData.categoryId = validatedData.categoryId
+    if (validatedData.isAvailable !== undefined)
+      updateData.isAvailable = validatedData.isAvailable
+    if (validatedData.images !== undefined)
+      updateData.images = JSON.stringify(validatedData.images)
+    if (validatedData.tags !== undefined)
+      updateData.tags = JSON.stringify(validatedData.tags)
 
     // Update the tool
     const tool = await prisma.tool.update({
@@ -160,15 +163,15 @@ export async function PUT(
             id: true,
             name: true,
             email: true,
-          }
+          },
         },
         category: {
           select: {
             id: true,
             name: true,
-          }
-        }
-      }
+          },
+        },
+      },
     })
 
     // Parse JSON fields for response
@@ -180,15 +183,14 @@ export async function PUT(
 
     return NextResponse.json({
       message: 'Tool updated successfully',
-      tool: toolWithParsedData
+      tool: toolWithParsedData,
     })
-
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { 
+        {
           error: 'Validation failed',
-          details: error.issues
+          details: error.issues,
         },
         { status: 400 }
       )
@@ -221,21 +223,18 @@ export async function DELETE(
     // Check if tool exists and user owns it
     const existingTool = await prisma.tool.findUnique({
       where: { id },
-      select: { 
+      select: {
         ownerId: true,
         borrowedTools: {
           where: {
-            status: 'BORROWED'
-          }
-        }
-      }
+            status: 'BORROWED',
+          },
+        },
+      },
     })
 
     if (!existingTool) {
-      return NextResponse.json(
-        { error: 'Tool not found' },
-        { status: 404 }
-      )
+      return NextResponse.json({ error: 'Tool not found' }, { status: 404 })
     }
 
     if (existingTool.ownerId !== session.user.id) {
@@ -255,13 +254,12 @@ export async function DELETE(
 
     // Delete the tool
     await prisma.tool.delete({
-      where: { id }
+      where: { id },
     })
 
     return NextResponse.json({
-      message: 'Tool deleted successfully'
+      message: 'Tool deleted successfully',
     })
-
   } catch (error) {
     console.error('Error deleting tool:', error)
     return NextResponse.json(

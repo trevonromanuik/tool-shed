@@ -7,40 +7,8 @@ import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
-import { 
-
-  Star, 
-  Calendar,
-  Eye,
-  Heart,
-  Share2
-} from 'lucide-react'
-
-interface ToolOwner {
-  id: string
-  name: string
-  email: string
-}
-
-interface ToolCategory {
-  id: string
-  name: string
-}
-
-interface Tool {
-  id: string
-  name: string
-  description: string
-  images: string[]
-  tags: string[]
-  isAvailable: boolean
-  createdAt: string
-  owner: ToolOwner
-  category: ToolCategory
-  _count?: {
-    reviews: number
-  }
-}
+import { Star, Calendar, Eye } from 'lucide-react'
+import type { Tool } from '@/app/types'
 
 interface ToolCardProps {
   tool: Tool
@@ -50,45 +18,32 @@ interface ToolCardProps {
   className?: string
 }
 
-export default function ToolCard({ 
-  tool, 
+export default function ToolCard({
+  tool,
   variant = 'default',
   showOwner = true,
   showCategory = true,
-  className = ''
+  className = '',
 }: ToolCardProps) {
   const [imageError, setImageError] = useState(false)
-  const [isLiked, setIsLiked] = useState(false)
 
   const primaryImage = tool.images?.[0] || '/images/tool-placeholder.jpg'
-  const ownerInitials = tool.owner.name.split(' ').map(n => n[0]).join('').toUpperCase()
+  const ownerInitials = tool.owner.name
+    .split(' ')
+    .map(n => n[0])
+    .join('')
+    .toUpperCase()
 
   const handleImageError = () => {
     setImageError(true)
   }
 
-  const handleLike = (e: React.MouseEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
-    setIsLiked(!isLiked)
-  }
-
-  const handleShare = (e: React.MouseEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
-    if (navigator.share) {
-      navigator.share({
-        title: tool.name,
-        text: tool.description,
-        url: `/tools/${tool.id}`
-      })
-    }
-  }
-
   if (variant === 'compact') {
     return (
       <Link href={`/tools/${tool.id}`}>
-        <Card className={`hover:shadow-md transition-shadow cursor-pointer ${className}`}>
+        <Card
+          className={`hover:shadow-md transition-shadow cursor-pointer ${className}`}
+        >
           <CardContent className="p-4">
             <div className="flex items-center space-x-3">
               <div className="relative w-16 h-16 rounded-lg overflow-hidden bg-muted flex-shrink-0">
@@ -102,20 +57,26 @@ export default function ToolCard({
                   />
                 ) : (
                   <div className="w-full h-full bg-muted flex items-center justify-center">
-                    <span className="text-muted-foreground text-xs">No Image</span>
+                    <span className="text-muted-foreground text-xs">
+                      No Image
+                    </span>
                   </div>
                 )}
               </div>
               <div className="flex-1 min-w-0">
                 <h3 className="font-semibold text-sm truncate">{tool.name}</h3>
-                <p className="text-xs text-muted-foreground truncate">{tool.description}</p>
+                <p className="text-xs text-muted-foreground truncate">
+                  {tool.description}
+                </p>
                 <div className="flex items-center mt-1 space-x-2">
                   {showCategory && (
                     <Badge variant="secondary" className="text-xs">
                       {tool.category.name}
                     </Badge>
                   )}
-                  <div className={`w-2 h-2 rounded-full ${tool.isAvailable ? 'bg-green-500' : 'bg-red-500'}`} />
+                  <div
+                    className={`w-2 h-2 rounded-full ${tool.isAvailable ? 'bg-green-500' : 'bg-red-500'}`}
+                  />
                   <span className="text-xs text-muted-foreground">
                     {tool.isAvailable ? 'Available' : 'Unavailable'}
                   </span>
@@ -130,7 +91,9 @@ export default function ToolCard({
 
   return (
     <Link href={`/tools/${tool.id}`}>
-      <Card className={`hover:shadow-lg transition-all duration-200 cursor-pointer group ${className}`}>
+      <Card
+        className={`hover:shadow-lg transition-all duration-200 cursor-pointer group ${className}`}
+      >
         <CardHeader className="p-0">
           <div className="relative aspect-[4/3] overflow-hidden rounded-t-lg">
             {!imageError ? (
@@ -143,38 +106,20 @@ export default function ToolCard({
               />
             ) : (
               <div className="w-full h-full bg-muted flex items-center justify-center">
-                <span className="text-muted-foreground">No Image Available</span>
+                <span className="text-muted-foreground">
+                  No Image Available
+                </span>
               </div>
             )}
-            
+
             {/* Status Badge */}
             <div className="absolute top-3 left-3">
-              <Badge 
-                variant={tool.isAvailable ? "default" : "destructive"}
+              <Badge
+                variant={tool.isAvailable ? 'default' : 'destructive'}
                 className="text-xs"
               >
                 {tool.isAvailable ? 'Available' : 'Unavailable'}
               </Badge>
-            </div>
-
-            {/* Action Buttons */}
-            <div className="absolute top-3 right-3 flex space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
-              <Button
-                size="sm"
-                variant="secondary"
-                className="h-8 w-8 p-0"
-                onClick={handleLike}
-              >
-                <Heart className={`h-4 w-4 ${isLiked ? 'fill-red-500 text-red-500' : ''}`} />
-              </Button>
-              <Button
-                size="sm"
-                variant="secondary"
-                className="h-8 w-8 p-0"
-                onClick={handleShare}
-              >
-                <Share2 className="h-4 w-4" />
-              </Button>
             </div>
 
             {/* Image Count */}
@@ -192,7 +137,9 @@ export default function ToolCard({
           <div className="space-y-3">
             {/* Title and Category */}
             <div>
-              <h3 className="font-semibold text-lg line-clamp-1">{tool.name}</h3>
+              <h3 className="font-semibold text-lg line-clamp-1">
+                {tool.name}
+              </h3>
               {showCategory && (
                 <Badge variant="outline" className="mt-1 text-xs">
                   {tool.category.name}

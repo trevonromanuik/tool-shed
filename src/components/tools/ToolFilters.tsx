@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { 
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -12,29 +12,8 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 
-import { 
-  Search, 
-  Filter, 
-  X,
-  MapPin,
-  Tag
-} from 'lucide-react'
-
-interface Category {
-  id: string
-  name: string
-  _count?: {
-    tools: number
-  }
-}
-
-interface FilterState {
-  search: string
-  categoryId: string
-  isAvailable: boolean | null
-  tags: string[]
-  location: string
-}
+import { Search, Filter, X, MapPin, Tag } from 'lucide-react'
+import type { Category, FilterState } from '@/app/types'
 
 interface ToolFiltersProps {
   categories: Category[]
@@ -49,7 +28,7 @@ export default function ToolFilters({
   filters,
   onFiltersChange,
   popularTags = [],
-  className = ''
+  className = '',
 }: ToolFiltersProps) {
   const [localFilters, setLocalFilters] = useState<FilterState>(filters)
   const [showAdvanced, setShowAdvanced] = useState(false)
@@ -75,16 +54,27 @@ export default function ToolFilters({
     ) {
       onFiltersChange(localFilters)
     }
-  }, [localFilters.categoryId, localFilters.isAvailable, localFilters.location, localFilters.tags, filters.categoryId, filters.isAvailable, filters.location, filters.tags, onFiltersChange, localFilters])
+  }, [
+    localFilters.categoryId,
+    localFilters.isAvailable,
+    localFilters.location,
+    localFilters.tags,
+    filters.categoryId,
+    filters.isAvailable,
+    filters.location,
+    filters.tags,
+    onFiltersChange,
+    localFilters,
+  ])
 
   const handleSearchChange = (value: string) => {
     setLocalFilters(prev => ({ ...prev, search: value }))
   }
 
   const handleCategoryChange = (value: string) => {
-    setLocalFilters(prev => ({ 
-      ...prev, 
-      categoryId: value === 'all' ? '' : value 
+    setLocalFilters(prev => ({
+      ...prev,
+      categoryId: value === 'all' ? '' : value,
     }))
   }
 
@@ -92,7 +82,7 @@ export default function ToolFilters({
     let isAvailable: boolean | null = null
     if (value === 'available') isAvailable = true
     if (value === 'unavailable') isAvailable = false
-    
+
     setLocalFilters(prev => ({ ...prev, isAvailable }))
   }
 
@@ -105,7 +95,7 @@ export default function ToolFilters({
       ...prev,
       tags: prev.tags.includes(tag)
         ? prev.tags.filter(t => t !== tag)
-        : [...prev.tags, tag]
+        : [...prev.tags, tag],
     }))
   }
 
@@ -115,16 +105,16 @@ export default function ToolFilters({
       categoryId: '',
       isAvailable: null,
       tags: [],
-      location: ''
+      location: '',
     }
     setLocalFilters(clearedFilters)
     onFiltersChange(clearedFilters)
   }
 
-  const hasActiveFilters = 
-    filters.search || 
-    filters.categoryId || 
-    filters.isAvailable !== null || 
+  const hasActiveFilters =
+    filters.search ||
+    filters.categoryId ||
+    filters.isAvailable !== null ||
     filters.tags.length > 0 ||
     filters.location
 
@@ -136,7 +126,7 @@ export default function ToolFilters({
         <Input
           placeholder="Search tools..."
           value={localFilters.search}
-          onChange={(e) => handleSearchChange(e.target.value)}
+          onChange={e => handleSearchChange(e.target.value)}
           className="pl-10"
         />
       </div>
@@ -144,8 +134,8 @@ export default function ToolFilters({
       {/* Quick Filters */}
       <div className="flex flex-wrap items-center gap-3">
         {/* Category Filter */}
-        <Select 
-          value={localFilters.categoryId || 'all'} 
+        <Select
+          value={localFilters.categoryId || 'all'}
           onValueChange={handleCategoryChange}
         >
           <SelectTrigger className="w-40">
@@ -153,7 +143,7 @@ export default function ToolFilters({
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All Categories</SelectItem>
-            {categories.map((category) => (
+            {categories.map(category => (
               <SelectItem key={category.id} value={category.id}>
                 {category.name}
                 {category._count?.tools && (
@@ -167,11 +157,14 @@ export default function ToolFilters({
         </Select>
 
         {/* Availability Filter */}
-        <Select 
+        <Select
           value={
-            localFilters.isAvailable === true ? 'available' :
-            localFilters.isAvailable === false ? 'unavailable' : 'all'
-          } 
+            localFilters.isAvailable === true
+              ? 'available'
+              : localFilters.isAvailable === false
+                ? 'unavailable'
+                : 'all'
+          }
           onValueChange={handleAvailabilityChange}
         >
           <SelectTrigger className="w-32">
@@ -194,7 +187,10 @@ export default function ToolFilters({
           <Filter className="h-4 w-4" />
           <span>Filters</span>
           {hasActiveFilters && (
-            <Badge variant="secondary" className="ml-1 h-5 w-5 p-0 flex items-center justify-center text-xs">
+            <Badge
+              variant="secondary"
+              className="ml-1 h-5 w-5 p-0 flex items-center justify-center text-xs"
+            >
               !
             </Badge>
           )}
@@ -226,7 +222,7 @@ export default function ToolFilters({
             <Input
               placeholder="Enter city or area..."
               value={localFilters.location}
-              onChange={(e) => handleLocationChange(e.target.value)}
+              onChange={e => handleLocationChange(e.target.value)}
             />
           </div>
 
@@ -238,10 +234,12 @@ export default function ToolFilters({
                 <span>Popular Tags</span>
               </label>
               <div className="flex flex-wrap gap-2">
-                {popularTags.map((tag) => (
+                {popularTags.map(tag => (
                   <Badge
                     key={tag}
-                    variant={localFilters.tags.includes(tag) ? "default" : "outline"}
+                    variant={
+                      localFilters.tags.includes(tag) ? 'default' : 'outline'
+                    }
                     className="cursor-pointer hover:bg-primary/80"
                     onClick={() => handleTagToggle(tag)}
                   >
@@ -258,12 +256,12 @@ export default function ToolFilters({
       {hasActiveFilters && (
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-sm text-muted-foreground">Active filters:</span>
-          
+
           {filters.search && (
             <Badge variant="secondary" className="flex items-center space-x-1">
               <span>Search: &quot;{filters.search}&quot;</span>
-              <X 
-                className="h-3 w-3 cursor-pointer" 
+              <X
+                className="h-3 w-3 cursor-pointer"
                 onClick={() => handleSearchChange('')}
               />
             </Badge>
@@ -272,10 +270,11 @@ export default function ToolFilters({
           {filters.categoryId && (
             <Badge variant="secondary" className="flex items-center space-x-1">
               <span>
-                Category: {categories.find(c => c.id === filters.categoryId)?.name}
+                Category:{' '}
+                {categories.find(c => c.id === filters.categoryId)?.name}
               </span>
-              <X 
-                className="h-3 w-3 cursor-pointer" 
+              <X
+                className="h-3 w-3 cursor-pointer"
                 onClick={() => handleCategoryChange('all')}
               />
             </Badge>
@@ -284,8 +283,8 @@ export default function ToolFilters({
           {filters.isAvailable !== null && (
             <Badge variant="secondary" className="flex items-center space-x-1">
               <span>{filters.isAvailable ? 'Available' : 'Unavailable'}</span>
-              <X 
-                className="h-3 w-3 cursor-pointer" 
+              <X
+                className="h-3 w-3 cursor-pointer"
                 onClick={() => handleAvailabilityChange('all')}
               />
             </Badge>
@@ -294,18 +293,22 @@ export default function ToolFilters({
           {filters.location && (
             <Badge variant="secondary" className="flex items-center space-x-1">
               <span>Location: {filters.location}</span>
-              <X 
-                className="h-3 w-3 cursor-pointer" 
+              <X
+                className="h-3 w-3 cursor-pointer"
                 onClick={() => handleLocationChange('')}
               />
             </Badge>
           )}
 
-          {filters.tags.map((tag) => (
-            <Badge key={tag} variant="secondary" className="flex items-center space-x-1">
+          {filters.tags.map(tag => (
+            <Badge
+              key={tag}
+              variant="secondary"
+              className="flex items-center space-x-1"
+            >
               <span>#{tag}</span>
-              <X 
-                className="h-3 w-3 cursor-pointer" 
+              <X
+                className="h-3 w-3 cursor-pointer"
                 onClick={() => handleTagToggle(tag)}
               />
             </Badge>

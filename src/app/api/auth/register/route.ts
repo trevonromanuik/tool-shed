@@ -19,7 +19,7 @@ export async function POST(request: NextRequest) {
 
     // Check if user already exists
     const existingUser = await prisma.user.findUnique({
-      where: { email: validatedData.email }
+      where: { email: validatedData.email },
     })
 
     if (existingUser) {
@@ -49,29 +49,34 @@ export async function POST(request: NextRequest) {
         bio: true,
         location: true,
         createdAt: true,
-      }
+      },
     })
 
     // Send verification email
     try {
-      const verificationResponse = await fetch(`${process.env.NEXTAUTH_URL}/api/auth/verify-email`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ email: validatedData.email }),
-      })
+      const verificationResponse = await fetch(
+        `${process.env.NEXTAUTH_URL}/api/auth/verify-email`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ email: validatedData.email }),
+        }
+      )
 
       if (verificationResponse.ok) {
         const verificationData = await verificationResponse.json()
         return NextResponse.json(
           {
-            message: 'User created successfully. Please check your email to verify your account.',
+            message:
+              'User created successfully. Please check your email to verify your account.',
             user,
             // In development, include verification URL for testing
-            ...(process.env.NODE_ENV === 'development' && verificationData.verificationUrl && {
-              verificationUrl: verificationData.verificationUrl
-            })
+            ...(process.env.NODE_ENV === 'development' &&
+              verificationData.verificationUrl && {
+                verificationUrl: verificationData.verificationUrl,
+              }),
           },
           { status: 201 }
         )
@@ -79,8 +84,9 @@ export async function POST(request: NextRequest) {
         // User created but verification email failed
         return NextResponse.json(
           {
-            message: 'User created successfully, but verification email could not be sent. You can request a new verification email later.',
-            user
+            message:
+              'User created successfully, but verification email could not be sent. You can request a new verification email later.',
+            user,
           },
           { status: 201 }
         )
@@ -89,19 +95,16 @@ export async function POST(request: NextRequest) {
       console.error('Verification email error:', emailError)
       return NextResponse.json(
         {
-          message: 'User created successfully, but verification email could not be sent. You can request a new verification email later.',
-          user
+          message:
+            'User created successfully, but verification email could not be sent. You can request a new verification email later.',
+          user,
         },
         { status: 201 }
       )
     }
-
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return NextResponse.json(
-        formatZodError(error),
-        { status: 400 }
-      )
+      return NextResponse.json(formatZodError(error), { status: 400 })
     }
 
     console.error('Registration error:', error)

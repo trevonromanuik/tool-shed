@@ -34,7 +34,7 @@ export const authOptions: NextAuthOptions = {
       name: 'credentials',
       credentials: {
         email: { label: 'Email', type: 'email' },
-        password: { label: 'Password', type: 'password' }
+        password: { label: 'Password', type: 'password' },
       },
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) {
@@ -43,8 +43,8 @@ export const authOptions: NextAuthOptions = {
 
         const user = await prisma.user.findUnique({
           where: {
-            email: credentials.email
-          }
+            email: credentials.email,
+          },
         })
 
         if (!user || !user.hashedPassword) {
@@ -66,26 +66,30 @@ export const authOptions: NextAuthOptions = {
           name: user.name,
           image: user.profileImage,
         }
-      }
+      },
     }),
 
     // Google OAuth Provider
-    ...(config.auth.providers.google.clientId && config.auth.providers.google.clientSecret
-      ? [GoogleProvider({
-          clientId: config.auth.providers.google.clientId,
-          clientSecret: config.auth.providers.google.clientSecret,
-        })]
-      : []
-    ),
+    ...(config.auth.providers.google.clientId &&
+    config.auth.providers.google.clientSecret
+      ? [
+          GoogleProvider({
+            clientId: config.auth.providers.google.clientId,
+            clientSecret: config.auth.providers.google.clientSecret,
+          }),
+        ]
+      : []),
 
     // GitHub OAuth Provider
-    ...(config.auth.providers.github.clientId && config.auth.providers.github.clientSecret
-      ? [GitHubProvider({
-          clientId: config.auth.providers.github.clientId,
-          clientSecret: config.auth.providers.github.clientSecret,
-        })]
-      : []
-    ),
+    ...(config.auth.providers.github.clientId &&
+    config.auth.providers.github.clientSecret
+      ? [
+          GitHubProvider({
+            clientId: config.auth.providers.github.clientId,
+            clientSecret: config.auth.providers.github.clientSecret,
+          }),
+        ]
+      : []),
   ],
   session: {
     strategy: 'jwt',

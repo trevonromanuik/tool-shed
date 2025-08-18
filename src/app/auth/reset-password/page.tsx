@@ -56,7 +56,7 @@ export default function ResetPasswordPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    
+
     if (!validateForm()) {
       return
     }
@@ -81,7 +81,9 @@ export default function ResetPasswordPage() {
 
       if (response.ok) {
         // Password reset successful
-        router.push('/auth/signin?message=Password reset successfully! Please sign in with your new password.')
+        router.push(
+          '/auth/signin?message=Password reset successfully! Please sign in with your new password.'
+        )
       } else {
         if (data.details) {
           const serverErrors: Record<string, string> = {}
@@ -108,22 +110,34 @@ export default function ResetPasswordPage() {
           <div className="max-w-md mx-auto">
             <div className="bg-card border border-border rounded-lg p-6 shadow-sm text-center">
               <div className="w-16 h-16 bg-error/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                <svg className="w-8 h-8 text-error" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                <svg
+                  className="w-8 h-8 text-error"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M6 18L18 6M6 6l12 12"
+                  />
                 </svg>
               </div>
-              <h1 className="text-2xl font-bold text-foreground mb-2">Invalid Reset Link</h1>
+              <h1 className="text-2xl font-bold text-foreground mb-2">
+                Invalid Reset Link
+              </h1>
               <p className="text-muted-foreground mb-6">
                 This password reset link is invalid or has expired.
               </p>
               <div className="space-y-3">
-                <Link 
+                <Link
                   href="/auth/forgot-password"
                   className="block w-full bg-primary text-primary-foreground py-2 px-4 rounded-md hover:bg-primary/90 transition-colors"
                 >
                   Request New Reset Link
                 </Link>
-                <Link 
+                <Link
                   href="/auth/signin"
                   className="block w-full border border-border text-foreground text-center py-2 px-4 rounded-md hover:bg-muted transition-colors"
                 >
@@ -143,7 +157,9 @@ export default function ResetPasswordPage() {
         <div className="max-w-md mx-auto">
           <div className="bg-card border border-border rounded-lg p-6 shadow-sm">
             <div className="text-center mb-6">
-              <h1 className="text-2xl font-bold text-foreground">Reset Password</h1>
+              <h1 className="text-2xl font-bold text-foreground">
+                Reset Password
+              </h1>
               <p className="text-muted-foreground mt-2">
                 Enter your new password below
               </p>
@@ -157,7 +173,10 @@ export default function ResetPasswordPage() {
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label htmlFor="password" className="block text-sm font-medium text-foreground mb-1">
+                <label
+                  htmlFor="password"
+                  className="block text-sm font-medium text-foreground mb-1"
+                >
                   New Password
                 </label>
                 <input
@@ -172,11 +191,16 @@ export default function ResetPasswordPage() {
                   placeholder="Enter your new password (min. 8 characters)"
                   disabled={isLoading}
                 />
-                {errors.password && <p className="text-error text-sm mt-1">{errors.password}</p>}
+                {errors.password && (
+                  <p className="text-error text-sm mt-1">{errors.password}</p>
+                )}
               </div>
 
               <div>
-                <label htmlFor="confirmPassword" className="block text-sm font-medium text-foreground mb-1">
+                <label
+                  htmlFor="confirmPassword"
+                  className="block text-sm font-medium text-foreground mb-1"
+                >
                   Confirm New Password
                 </label>
                 <input
@@ -191,7 +215,11 @@ export default function ResetPasswordPage() {
                   placeholder="Confirm your new password"
                   disabled={isLoading}
                 />
-                {errors.confirmPassword && <p className="text-error text-sm mt-1">{errors.confirmPassword}</p>}
+                {errors.confirmPassword && (
+                  <p className="text-error text-sm mt-1">
+                    {errors.confirmPassword}
+                  </p>
+                )}
               </div>
 
               <button
@@ -206,7 +234,10 @@ export default function ResetPasswordPage() {
             <div className="mt-6 text-center">
               <p className="text-muted-foreground">
                 Remember your password?{' '}
-                <Link href="/auth/signin" className="text-primary hover:underline">
+                <Link
+                  href="/auth/signin"
+                  className="text-primary hover:underline"
+                >
                   Sign in
                 </Link>
               </p>

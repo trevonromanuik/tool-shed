@@ -6,8 +6,14 @@ import { z } from 'zod'
 
 // Validation schema for creating/updating tools
 const createToolSchema = z.object({
-  name: z.string().min(1, 'Tool name is required').max(100, 'Tool name too long'),
-  description: z.string().min(10, 'Description must be at least 10 characters').max(1000, 'Description too long'),
+  name: z
+    .string()
+    .min(1, 'Tool name is required')
+    .max(100, 'Tool name too long'),
+  description: z
+    .string()
+    .min(10, 'Description must be at least 10 characters')
+    .max(1000, 'Description too long'),
   categoryId: z.string().min(1, 'Category is required'),
   images: z.array(z.string().url('Invalid image URL')).optional().default([]),
   tags: z.array(z.string()).optional().default([]),
@@ -59,27 +65,27 @@ export async function GET(request: NextRequest) {
               id: true,
               name: true,
               email: true,
-            }
+            },
           },
           category: {
             select: {
               id: true,
               name: true,
-            }
+            },
           },
           _count: {
             select: {
               reviews: true,
-            }
-          }
+            },
+          },
         },
         orderBy: {
-          createdAt: 'desc'
+          createdAt: 'desc',
         },
         skip,
         take: limit,
       }),
-      prisma.tool.count({ where })
+      prisma.tool.count({ where }),
     ])
 
     // Parse JSON fields
@@ -98,9 +104,8 @@ export async function GET(request: NextRequest) {
         totalPages: Math.ceil(totalCount / limit),
         hasNext: page < Math.ceil(totalCount / limit),
         hasPrev: page > 1,
-      }
+      },
     })
-
   } catch (error) {
     console.error('Error fetching tools:', error)
     return NextResponse.json(
@@ -114,7 +119,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const session = await getServerSession(authOptions)
-    
+
     if (!session?.user?.id) {
       return NextResponse.json(
         { error: 'Authentication required' },
@@ -142,15 +147,15 @@ export async function POST(request: NextRequest) {
             id: true,
             name: true,
             email: true,
-          }
+          },
         },
         category: {
           select: {
             id: true,
             name: true,
-          }
-        }
-      }
+          },
+        },
+      },
     })
 
     // Parse JSON fields for response
@@ -160,17 +165,19 @@ export async function POST(request: NextRequest) {
       tags: JSON.parse(tool.tags || '[]'),
     }
 
-    return NextResponse.json({
-      message: 'Tool created successfully',
-      tool: toolWithParsedData
-    }, { status: 201 })
-
+    return NextResponse.json(
+      {
+        message: 'Tool created successfully',
+        tool: toolWithParsedData,
+      },
+      { status: 201 }
+    )
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { 
+        {
           error: 'Validation failed',
-          details: error.issues
+          details: error.issues,
         },
         { status: 400 }
       )

@@ -50,8 +50,13 @@ export class ToolService {
    * Create a new tool
    */
   static async createTool(params: CreateToolParams) {
-    const validConditions: ToolCondition[] = ['EXCELLENT', 'GOOD', 'FAIR', 'POOR']
-    
+    const validConditions: ToolCondition[] = [
+      'EXCELLENT',
+      'GOOD',
+      'FAIR',
+      'POOR',
+    ]
+
     if (!validConditions.includes(params.condition)) {
       throw new Error('Invalid tool condition')
     }
@@ -190,7 +195,11 @@ export class ToolService {
   /**
    * Update a tool (only by owner)
    */
-  static async updateTool(id: string, userId: string, params: UpdateToolParams) {
+  static async updateTool(
+    id: string,
+    userId: string,
+    params: UpdateToolParams
+  ) {
     // Check if tool exists and user is owner
     const existingTool = await prisma.tool.findUnique({
       where: { id },
@@ -213,7 +222,9 @@ export class ToolService {
         ...(params.categoryId && { categoryId: params.categoryId }),
         ...(params.condition && { condition: params.condition }),
         ...(params.location && { location: params.location }),
-        ...(params.isAvailable !== undefined && { isAvailable: params.isAvailable }),
+        ...(params.isAvailable !== undefined && {
+          isAvailable: params.isAvailable,
+        }),
         ...(params.images && { images: JSON.stringify(params.images) }),
       },
       include: {

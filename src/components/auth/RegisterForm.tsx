@@ -26,7 +26,9 @@ export default function RegisterForm() {
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [isLoading, setIsLoading] = useState(false)
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
     const { name, value } = e.target
     setFormData(prev => ({ ...prev, [name]: value }))
     // Clear error when user starts typing
@@ -68,7 +70,7 @@ export default function RegisterForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    
+
     if (!validateForm()) {
       return
     }
@@ -107,8 +109,9 @@ export default function RegisterForm() {
       }
 
       // Registration successful
-      router.push('/auth/signin?message=Registration successful! Please sign in.')
-
+      router.push(
+        '/auth/signin?message=Registration successful! Please sign in.'
+      )
     } catch (error) {
       console.error('Registration error:', error)
       setErrors({ general: 'Network error. Please try again.' })
@@ -135,7 +138,10 @@ export default function RegisterForm() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label htmlFor="name" className="block text-sm font-medium text-foreground mb-1">
+            <label
+              htmlFor="name"
+              className="block text-sm font-medium text-foreground mb-1"
+            >
               Full Name *
             </label>
             <input
@@ -150,11 +156,16 @@ export default function RegisterForm() {
               placeholder="Enter your full name"
               disabled={isLoading}
             />
-            {errors.name && <p className="text-error text-sm mt-1">{errors.name}</p>}
+            {errors.name && (
+              <p className="text-error text-sm mt-1">{errors.name}</p>
+            )}
           </div>
 
           <div>
-            <label htmlFor="email" className="block text-sm font-medium text-foreground mb-1">
+            <label
+              htmlFor="email"
+              className="block text-sm font-medium text-foreground mb-1"
+            >
               Email Address *
             </label>
             <input
@@ -169,11 +180,16 @@ export default function RegisterForm() {
               placeholder="Enter your email address"
               disabled={isLoading}
             />
-            {errors.email && <p className="text-error text-sm mt-1">{errors.email}</p>}
+            {errors.email && (
+              <p className="text-error text-sm mt-1">{errors.email}</p>
+            )}
           </div>
 
           <div>
-            <label htmlFor="password" className="block text-sm font-medium text-foreground mb-1">
+            <label
+              htmlFor="password"
+              className="block text-sm font-medium text-foreground mb-1"
+            >
               Password *
             </label>
             <input
@@ -188,11 +204,16 @@ export default function RegisterForm() {
               placeholder="Create a password (min. 8 characters)"
               disabled={isLoading}
             />
-            {errors.password && <p className="text-error text-sm mt-1">{errors.password}</p>}
+            {errors.password && (
+              <p className="text-error text-sm mt-1">{errors.password}</p>
+            )}
           </div>
 
           <div>
-            <label htmlFor="confirmPassword" className="block text-sm font-medium text-foreground mb-1">
+            <label
+              htmlFor="confirmPassword"
+              className="block text-sm font-medium text-foreground mb-1"
+            >
               Confirm Password *
             </label>
             <input
@@ -207,11 +228,18 @@ export default function RegisterForm() {
               placeholder="Confirm your password"
               disabled={isLoading}
             />
-            {errors.confirmPassword && <p className="text-error text-sm mt-1">{errors.confirmPassword}</p>}
+            {errors.confirmPassword && (
+              <p className="text-error text-sm mt-1">
+                {errors.confirmPassword}
+              </p>
+            )}
           </div>
 
           <div>
-            <label htmlFor="location" className="block text-sm font-medium text-foreground mb-1">
+            <label
+              htmlFor="location"
+              className="block text-sm font-medium text-foreground mb-1"
+            >
               Location (Optional)
             </label>
             <input
@@ -227,7 +255,10 @@ export default function RegisterForm() {
           </div>
 
           <div>
-            <label htmlFor="bio" className="block text-sm font-medium text-foreground mb-1">
+            <label
+              htmlFor="bio"
+              className="block text-sm font-medium text-foreground mb-1"
+            >
               Bio (Optional)
             </label>
             <textarea

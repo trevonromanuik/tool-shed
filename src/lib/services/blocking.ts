@@ -105,7 +105,10 @@ export class BlockingService {
   /**
    * Check if a user is blocked by another user
    */
-  static async isUserBlocked(blockerId: string, blockedId: string): Promise<boolean> {
+  static async isUserBlocked(
+    blockerId: string,
+    blockedId: string
+  ): Promise<boolean> {
     const block = await prisma.blockedUser.findUnique({
       where: {
         blockerId_blockedId: {
@@ -121,7 +124,10 @@ export class BlockingService {
   /**
    * Check if two users have blocked each other (mutual block)
    */
-  static async areUsersBlocked(userId1: string, userId2: string): Promise<{
+  static async areUsersBlocked(
+    userId1: string,
+    userId2: string
+  ): Promise<{
     user1BlockedUser2: boolean
     user2BlockedUser1: boolean
     anyBlocked: boolean
@@ -164,7 +170,10 @@ export class BlockingService {
   /**
    * Filter out blocked users from a list of users
    */
-  static async filterBlockedUsers(currentUserId: string, userIds: string[]): Promise<string[]> {
+  static async filterBlockedUsers(
+    currentUserId: string,
+    userIds: string[]
+  ): Promise<string[]> {
     const blockedUsers = await prisma.blockedUser.findMany({
       where: {
         OR: [

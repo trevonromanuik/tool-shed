@@ -37,7 +37,7 @@ describe('ThemeToggle', () => {
 
   it('renders theme toggle button', () => {
     render(<ThemeToggle />)
-    
+
     const button = screen.getByRole('button')
     expect(button).toBeInTheDocument()
     expect(button).toHaveAttribute('aria-label')
@@ -45,9 +45,9 @@ describe('ThemeToggle', () => {
 
   it('shows moon icon in light mode by default', () => {
     localStorageMock.getItem.mockReturnValue(null)
-    
+
     render(<ThemeToggle />)
-    
+
     const button = screen.getByLabelText('Switch to dark mode')
     expect(button).toBeInTheDocument()
   })

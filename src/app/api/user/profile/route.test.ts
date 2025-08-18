@@ -1,13 +1,13 @@
 /**
  * @jest-environment node
  */
-import { 
-  setupTestEnvironment, 
+import {
+  setupTestEnvironment,
   getMockGetServerSession,
   getMockPrisma,
   createRequest,
   createMockSession,
-  expectValidationError
+  expectValidationError,
 } from '@/test/api-test-utils'
 
 // Get typed mocks
@@ -66,7 +66,7 @@ describe('/api/user/profile', () => {
           isEmailVerified: true,
           createdAt: true,
           updatedAt: true,
-        }
+        },
       })
     })
 
@@ -119,7 +119,7 @@ describe('/api/user/profile', () => {
           showEmail: false,
           showLocation: true,
           allowMessages: true,
-        }
+        },
       }
 
       const updatedUser = {
@@ -166,7 +166,7 @@ describe('/api/user/profile', () => {
             showEmail: false,
             showLocation: true,
             allowMessages: true,
-          }
+          },
         },
         select: {
           id: true,
@@ -178,7 +178,7 @@ describe('/api/user/profile', () => {
           privacySettings: true,
           isEmailVerified: true,
           updatedAt: true,
-        }
+        },
       })
     })
 
@@ -187,7 +187,7 @@ describe('/api/user/profile', () => {
       mockGetServerSession.mockResolvedValue(mockSession)
 
       const requestBody = {
-        name: 'John Smith'
+        name: 'John Smith',
       }
 
       const updatedUser = {
@@ -218,9 +218,9 @@ describe('/api/user/profile', () => {
       expect(mockPrisma.user.update).toHaveBeenCalledWith({
         where: { id: 'user1' },
         data: {
-          name: 'John Smith'
+          name: 'John Smith',
         },
-        select: expect.any(Object)
+        select: expect.any(Object),
       })
     })
 
@@ -267,7 +267,7 @@ describe('/api/user/profile', () => {
       mockGetServerSession.mockResolvedValue(mockSession)
 
       const requestBody = {
-        name: 'John Smith'
+        name: 'John Smith',
       }
 
       mockPrisma.user.update.mockRejectedValue(new Error('Database error'))

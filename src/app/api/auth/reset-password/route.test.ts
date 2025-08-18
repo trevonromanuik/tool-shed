@@ -1,11 +1,11 @@
 /**
  * @jest-environment node
  */
-import { 
-  setupTestEnvironment, 
+import {
+  setupTestEnvironment,
   getMockPrisma,
   createRequest,
-  expectValidationError
+  expectValidationError,
 } from '@/test/api-test-utils'
 
 // Mock password hashing
@@ -24,8 +24,12 @@ const mockPrisma = getMockPrisma()
 const { hashPassword } = require('@/lib/password')
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const crypto = require('crypto')
-const mockHashPassword = hashPassword as jest.MockedFunction<typeof hashPassword>
-const mockRandomBytes = crypto.randomBytes as jest.MockedFunction<typeof crypto.randomBytes>
+const mockHashPassword = hashPassword as jest.MockedFunction<
+  typeof hashPassword
+>
+const mockRandomBytes = crypto.randomBytes as jest.MockedFunction<
+  typeof crypto.randomBytes
+>
 
 // Import route after mocks are set up
 import { POST } from './route'
@@ -36,14 +40,14 @@ describe('/api/auth/reset-password', () => {
   beforeEach(() => {
     mockHashPassword.mockResolvedValue('hashed-new-password')
     mockRandomBytes.mockReturnValue({
-      toString: () => 'mock-reset-token'
+      toString: () => 'mock-reset-token',
     })
   })
 
   describe('POST - Request Reset', () => {
     it('should send password reset email successfully', async () => {
       const requestBody = {
-        email: 'john@example.com'
+        email: 'john@example.com',
       }
 
       const mockUser = {
@@ -69,16 +73,18 @@ describe('/api/auth/reset-password', () => {
       const data = await response.json()
 
       expect(response.status).toBe(200)
-      expect(data.message).toBe('If an account with that email exists, a password reset link has been sent.')
+      expect(data.message).toBe(
+        'If an account with that email exists, a password reset link has been sent.'
+      )
       expect(mockPrisma.verificationToken.deleteMany).toHaveBeenCalledWith({
-        where: { identifier: 'john@example.com' }
+        where: { identifier: 'john@example.com' },
       })
       expect(mockPrisma.verificationToken.create).toHaveBeenCalled()
     })
 
     it('should return same message for non-existent user', async () => {
       const requestBody = {
-        email: 'nonexistent@example.com'
+        email: 'nonexistent@example.com',
       }
 
       mockPrisma.user.findUnique.mockResolvedValue(null)
@@ -93,12 +99,14 @@ describe('/api/auth/reset-password', () => {
       const data = await response.json()
 
       expect(response.status).toBe(200)
-      expect(data.message).toBe('If an account with that email exists, a password reset link has been sent.')
+      expect(data.message).toBe(
+        'If an account with that email exists, a password reset link has been sent.'
+      )
     })
 
     it('should return validation error for invalid email', async () => {
       const requestBody = {
-        email: 'invalid-email'
+        email: 'invalid-email',
       }
 
       const request = createRequest({
@@ -119,7 +127,7 @@ describe('/api/auth/reset-password', () => {
       const requestBody = {
         token: 'valid-token',
         email: 'john@example.com',
-        password: 'newpassword123'
+        password: 'newpassword123',
       }
 
       const mockToken = {
@@ -152,10 +160,10 @@ describe('/api/auth/reset-password', () => {
       expect(mockHashPassword).toHaveBeenCalledWith('newpassword123')
       expect(mockPrisma.user.update).toHaveBeenCalledWith({
         where: { email: 'john@example.com' },
-        data: { hashedPassword: 'hashed-new-password' }
+        data: { hashedPassword: 'hashed-new-password' },
       })
       expect(mockPrisma.verificationToken.delete).toHaveBeenCalledWith({
-        where: { token: 'valid-token' }
+        where: { token: 'valid-token' },
       })
     })
 
@@ -163,7 +171,7 @@ describe('/api/auth/reset-password', () => {
       const requestBody = {
         token: 'invalid-token',
         email: 'john@example.com',
-        password: 'newpassword123'
+        password: 'newpassword123',
       }
 
       mockPrisma.verificationToken.findUnique.mockResolvedValue(null)
@@ -185,7 +193,7 @@ describe('/api/auth/reset-password', () => {
       const requestBody = {
         token: 'expired-token',
         email: 'john@example.com',
-        password: 'newpassword123'
+        password: 'newpassword123',
       }
 
       const expiredToken = {
@@ -209,7 +217,7 @@ describe('/api/auth/reset-password', () => {
       expect(response.status).toBe(400)
       expect(data.error).toBe('Reset token has expired')
       expect(mockPrisma.verificationToken.delete).toHaveBeenCalledWith({
-        where: { token: 'expired-token' }
+        where: { token: 'expired-token' },
       })
     })
 
@@ -217,7 +225,7 @@ describe('/api/auth/reset-password', () => {
       const requestBody = {
         token: 'valid-token',
         email: 'john@example.com',
-        password: 'newpassword123'
+        password: 'newpassword123',
       }
 
       const mockToken = {
@@ -245,7 +253,7 @@ describe('/api/auth/reset-password', () => {
       const requestBody = {
         token: 'valid-token',
         email: 'john@example.com',
-        password: 'newpassword123'
+        password: 'newpassword123',
       }
 
       const mockToken = {

@@ -10,11 +10,23 @@ const createConversationSchema = z.object({
   participantIds: z.array(z.string()).min(1),
   toolId: z.string().optional(),
   title: z.string().optional(),
-  initialMessage: z.object({
-    content: z.string().min(1),
-    messageType: z.enum(['TEXT', 'BORROWING_REQUEST', 'APPROVAL', 'DECLINE', 'PHOTO', 'TEMPLATE', 'SYSTEM_MESSAGE']).optional(),
-    images: z.array(z.string()).optional(),
-  }).optional(),
+  initialMessage: z
+    .object({
+      content: z.string().min(1),
+      messageType: z
+        .enum([
+          'TEXT',
+          'BORROWING_REQUEST',
+          'APPROVAL',
+          'DECLINE',
+          'PHOTO',
+          'TEMPLATE',
+          'SYSTEM_MESSAGE',
+        ])
+        .optional(),
+      images: z.array(z.string()).optional(),
+    })
+    .optional(),
 })
 
 // Schema for getting conversations
@@ -35,7 +47,9 @@ export async function POST(request: NextRequest) {
     const validatedData = createConversationSchema.parse(body)
 
     // Add the current user to participants if not already included
-    const participantIds = [...new Set([session.user.id, ...validatedData.participantIds])]
+    const participantIds = [
+      ...new Set([session.user.id, ...validatedData.participantIds]),
+    ]
 
     const conversation = await MessagingService.createConversation({
       participantIds,
@@ -47,12 +61,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(conversation)
   } catch (error) {
     console.error('Error creating conversation:', error)
-    
+
     if (error instanceof z.ZodError) {
-      return NextResponse.json(
-        formatZodError(error),
-        { status: 400 }
-      )
+      return NextResponse.json(formatZodError(error), { status: 400 })
     }
 
     return NextResponse.json(
@@ -83,12 +94,9 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(conversations)
   } catch (error) {
     console.error('Error fetching conversations:', error)
-    
+
     if (error instanceof z.ZodError) {
-      return NextResponse.json(
-        formatZodError(error),
-        { status: 400 }
-      )
+      return NextResponse.json(formatZodError(error), { status: 400 })
     }
 
     return NextResponse.json(

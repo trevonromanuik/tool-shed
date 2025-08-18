@@ -1,10 +1,10 @@
 /**
  * @jest-environment node
  */
-import { 
-  setupTestEnvironment, 
+import {
+  setupTestEnvironment,
   getMockPrisma,
-  createRequest
+  createRequest,
 } from '@/test/api-test-utils'
 
 // Mock crypto
@@ -16,7 +16,9 @@ jest.mock('crypto', () => ({
 const mockPrisma = getMockPrisma()
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const crypto = require('crypto')
-const mockRandomBytes = crypto.randomBytes as jest.MockedFunction<typeof crypto.randomBytes>
+const mockRandomBytes = crypto.randomBytes as jest.MockedFunction<
+  typeof crypto.randomBytes
+>
 
 // Import route after mocks are set up
 import { POST, GET } from './route'
@@ -26,14 +28,14 @@ describe('/api/auth/verify-email', () => {
 
   beforeEach(() => {
     mockRandomBytes.mockReturnValue({
-      toString: () => 'mock-token-hex'
+      toString: () => 'mock-token-hex',
     })
   })
 
   describe('POST', () => {
     it('should send verification email successfully', async () => {
       const requestBody = {
-        email: 'john@example.com'
+        email: 'john@example.com',
       }
 
       const mockUser = {
@@ -61,7 +63,7 @@ describe('/api/auth/verify-email', () => {
       expect(response.status).toBe(200)
       expect(data.message).toBe('Verification email sent successfully')
       expect(mockPrisma.user.findUnique).toHaveBeenCalledWith({
-        where: { email: 'john@example.com' }
+        where: { email: 'john@example.com' },
       })
       expect(mockPrisma.verificationToken.create).toHaveBeenCalled()
     })
@@ -82,7 +84,7 @@ describe('/api/auth/verify-email', () => {
 
     it('should return error if user not found', async () => {
       const requestBody = {
-        email: 'nonexistent@example.com'
+        email: 'nonexistent@example.com',
       }
 
       mockPrisma.user.findUnique.mockResolvedValue(null)
@@ -102,7 +104,7 @@ describe('/api/auth/verify-email', () => {
 
     it('should return message if email already verified', async () => {
       const requestBody = {
-        email: 'john@example.com'
+        email: 'john@example.com',
       }
 
       const mockUser = {
@@ -151,10 +153,10 @@ describe('/api/auth/verify-email', () => {
       expect(data.message).toBe('Email verified successfully')
       expect(mockPrisma.user.update).toHaveBeenCalledWith({
         where: { email: 'john@example.com' },
-        data: { isEmailVerified: true }
+        data: { isEmailVerified: true },
       })
       expect(mockPrisma.verificationToken.delete).toHaveBeenCalledWith({
-        where: { token: 'valid-token' }
+        where: { token: 'valid-token' },
       })
     })
 
@@ -207,7 +209,7 @@ describe('/api/auth/verify-email', () => {
       expect(response.status).toBe(400)
       expect(data.error).toBe('Verification token has expired')
       expect(mockPrisma.verificationToken.delete).toHaveBeenCalledWith({
-        where: { token: 'expired-token' }
+        where: { token: 'expired-token' },
       })
     })
 

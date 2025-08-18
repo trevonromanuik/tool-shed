@@ -130,12 +130,9 @@ export async function POST(
     })
   } catch (error) {
     console.error('Error creating borrow request:', error)
-    
+
     if (error instanceof z.ZodError) {
-      return NextResponse.json(
-        formatZodError(error),
-        { status: 400 }
-      )
+      return NextResponse.json(formatZodError(error), { status: 400 })
     }
 
     return NextResponse.json(

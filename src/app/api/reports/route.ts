@@ -17,13 +17,11 @@ const createReportSchema = z.object({
     'DAMAGED_TOOL',
     'NOT_RETURNED',
     'INAPPROPRIATE_CONTENT',
-    'OTHER'
+    'OTHER',
   ]),
   reason: z.string().min(1),
   description: z.string().optional(),
 })
-
-
 
 export async function POST(request: NextRequest) {
   try {
@@ -48,12 +46,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(report)
   } catch (error) {
     console.error('Error creating report:', error)
-    
+
     if (error instanceof z.ZodError) {
-      return NextResponse.json(
-        formatZodError(error),
-        { status: 400 }
-      )
+      return NextResponse.json(formatZodError(error), { status: 400 })
     }
 
     if (error instanceof Error) {
@@ -81,12 +76,9 @@ export async function GET() {
     return NextResponse.json(reports)
   } catch (error) {
     console.error('Error fetching reports:', error)
-    
+
     if (error instanceof z.ZodError) {
-      return NextResponse.json(
-        formatZodError(error),
-        { status: 400 }
-      )
+      return NextResponse.json(formatZodError(error), { status: 400 })
     }
 
     return NextResponse.json(

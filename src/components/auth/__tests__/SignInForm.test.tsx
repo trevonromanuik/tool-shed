@@ -18,7 +18,9 @@ jest.mock('next-auth/react', () => ({
 const mockPush = jest.fn()
 const mockRefresh = jest.fn()
 const mockRouter = useRouter as jest.MockedFunction<typeof useRouter>
-const mockSearchParams = useSearchParams as jest.MockedFunction<typeof useSearchParams>
+const mockSearchParams = useSearchParams as jest.MockedFunction<
+  typeof useSearchParams
+>
 const mockSignIn = signIn as jest.MockedFunction<typeof signIn>
 
 describe('SignInForm', () => {
@@ -76,8 +78,12 @@ describe('SignInForm', () => {
     render(<SignInForm />)
 
     // Test that form fields can be filled
-    fireEvent.change(screen.getByLabelText(/email address/i), { target: { value: 'john@example.com' } })
-    fireEvent.change(screen.getByLabelText(/password/i), { target: { value: 'password123' } })
+    fireEvent.change(screen.getByLabelText(/email address/i), {
+      target: { value: 'john@example.com' },
+    })
+    fireEvent.change(screen.getByLabelText(/password/i), {
+      target: { value: 'password123' },
+    })
 
     // Verify values are set
     expect(screen.getByDisplayValue('john@example.com')).toBeInTheDocument()
@@ -89,14 +95,18 @@ describe('SignInForm', () => {
       ok: true,
       error: null,
       status: 200,
-      url: '/dashboard'
+      url: '/dashboard',
     })
 
     render(<SignInForm />)
 
     // Fill in form
-    fireEvent.change(screen.getByLabelText(/email address/i), { target: { value: 'john@example.com' } })
-    fireEvent.change(screen.getByLabelText(/password/i), { target: { value: 'password123' } })
+    fireEvent.change(screen.getByLabelText(/email address/i), {
+      target: { value: 'john@example.com' },
+    })
+    fireEvent.change(screen.getByLabelText(/password/i), {
+      target: { value: 'password123' },
+    })
 
     const submitButton = screen.getByRole('button', { name: /sign in/i })
     fireEvent.click(submitButton)
@@ -119,14 +129,18 @@ describe('SignInForm', () => {
       ok: false,
       error: 'CredentialsSignin',
       status: 401,
-      url: null
+      url: null,
     })
 
     render(<SignInForm />)
 
     // Fill in form
-    fireEvent.change(screen.getByLabelText(/email address/i), { target: { value: 'john@example.com' } })
-    fireEvent.change(screen.getByLabelText(/password/i), { target: { value: 'wrongpassword' } })
+    fireEvent.change(screen.getByLabelText(/email address/i), {
+      target: { value: 'john@example.com' },
+    })
+    fireEvent.change(screen.getByLabelText(/password/i), {
+      target: { value: 'wrongpassword' },
+    })
 
     const submitButton = screen.getByRole('button', { name: /sign in/i })
     fireEvent.click(submitButton)
@@ -138,7 +152,7 @@ describe('SignInForm', () => {
 
   it('displays success message from URL params', () => {
     mockSearchParams.mockReturnValue({
-      get: jest.fn().mockImplementation((key) => {
+      get: jest.fn().mockImplementation(key => {
         if (key === 'message') return 'Registration successful! Please sign in.'
         return null
       }),
@@ -158,12 +172,14 @@ describe('SignInForm', () => {
 
     render(<SignInForm />)
 
-    expect(screen.getByText('Registration successful! Please sign in.')).toBeInTheDocument()
+    expect(
+      screen.getByText('Registration successful! Please sign in.')
+    ).toBeInTheDocument()
   })
 
   it('displays error message from URL params', () => {
     mockSearchParams.mockReturnValue({
-      get: jest.fn().mockImplementation((key) => {
+      get: jest.fn().mockImplementation(key => {
         if (key === 'error') return 'CredentialsSignin'
         return null
       }),
@@ -191,7 +207,7 @@ describe('SignInForm', () => {
       ok: true,
       error: null,
       status: 200,
-      url: '/dashboard'
+      url: '/dashboard',
     })
 
     render(<SignInForm />)
@@ -201,7 +217,7 @@ describe('SignInForm', () => {
 
     await waitFor(() => {
       expect(mockSignIn).toHaveBeenCalledWith('google', {
-        callbackUrl: '/dashboard'
+        callbackUrl: '/dashboard',
       })
     })
   })
@@ -211,10 +227,10 @@ describe('SignInForm', () => {
       ok: true,
       error: null,
       status: 200,
-      url: '/dashboard'
+      url: '/dashboard',
     })
     mockSearchParams.mockReturnValue({
-      get: jest.fn().mockImplementation((key) => {
+      get: jest.fn().mockImplementation(key => {
         if (key === 'callbackUrl') return '/profile'
         return null
       }),
@@ -235,8 +251,12 @@ describe('SignInForm', () => {
     render(<SignInForm />)
 
     // Fill in form
-    fireEvent.change(screen.getByLabelText(/email address/i), { target: { value: 'john@example.com' } })
-    fireEvent.change(screen.getByLabelText(/password/i), { target: { value: 'password123' } })
+    fireEvent.change(screen.getByLabelText(/email address/i), {
+      target: { value: 'john@example.com' },
+    })
+    fireEvent.change(screen.getByLabelText(/password/i), {
+      target: { value: 'password123' },
+    })
 
     const submitButton = screen.getByRole('button', { name: /sign in/i })
     fireEvent.click(submitButton)

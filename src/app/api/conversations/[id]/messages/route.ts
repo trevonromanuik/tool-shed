@@ -7,7 +7,17 @@ import { formatZodError } from '@/lib/utils/validation'
 
 const sendMessageSchema = z.object({
   content: z.string().min(1),
-  messageType: z.enum(['TEXT', 'BORROWING_REQUEST', 'APPROVAL', 'DECLINE', 'PHOTO', 'TEMPLATE', 'SYSTEM_MESSAGE']).optional(),
+  messageType: z
+    .enum([
+      'TEXT',
+      'BORROWING_REQUEST',
+      'APPROVAL',
+      'DECLINE',
+      'PHOTO',
+      'TEMPLATE',
+      'SYSTEM_MESSAGE',
+    ])
+    .optional(),
   images: z.array(z.string()).optional(),
   replyToId: z.string().optional(),
   metadata: z.record(z.string(), z.unknown()).optional(),
@@ -40,12 +50,9 @@ export async function POST(
     return NextResponse.json(message)
   } catch (error) {
     console.error('Error sending message:', error)
-    
+
     if (error instanceof z.ZodError) {
-      return NextResponse.json(
-        formatZodError(error),
-        { status: 400 }
-      )
+      return NextResponse.json(formatZodError(error), { status: 400 })
     }
 
     if (error instanceof Error && error.message.includes('not a participant')) {

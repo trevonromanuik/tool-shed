@@ -1,11 +1,11 @@
 /**
  * @jest-environment node
  */
-import { 
+import {
   setupTestEnvironment,
   getMockPrisma,
   createRequest,
-  expectValidationError
+  expectValidationError,
 } from '@/test/api-test-utils'
 
 // Mock password hashing
@@ -20,7 +20,9 @@ global.fetch = jest.fn()
 const mockPrisma = getMockPrisma()
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { hashPassword } = require('@/lib/password')
-const mockHashPassword = hashPassword as jest.MockedFunction<typeof hashPassword>
+const mockHashPassword = hashPassword as jest.MockedFunction<
+  typeof hashPassword
+>
 const mockFetch = global.fetch as jest.MockedFunction<typeof fetch>
 
 // Import route after mocks are set up
@@ -33,7 +35,8 @@ describe('/api/auth/register', () => {
     mockHashPassword.mockResolvedValue('hashed-password')
     mockFetch.mockResolvedValue({
       ok: true,
-      json: () => Promise.resolve({ verificationUrl: 'http://example.com/verify' }),
+      json: () =>
+        Promise.resolve({ verificationUrl: 'http://example.com/verify' }),
     } as Response)
   })
 
@@ -69,10 +72,12 @@ describe('/api/auth/register', () => {
       const data = await response.json()
 
       expect(response.status).toBe(201)
-      expect(data.message).toBe('User created successfully. Please check your email to verify your account.')
+      expect(data.message).toBe(
+        'User created successfully. Please check your email to verify your account.'
+      )
       expect(data.user).toEqual(mockUser)
       expect(mockPrisma.user.findUnique).toHaveBeenCalledWith({
-        where: { email: 'john@example.com' }
+        where: { email: 'john@example.com' },
       })
       expect(mockHashPassword).toHaveBeenCalledWith('password123')
       expect(mockPrisma.user.create).toHaveBeenCalledWith({
@@ -91,7 +96,7 @@ describe('/api/auth/register', () => {
           bio: true,
           location: true,
           createdAt: true,
-        }
+        },
       })
     })
 
@@ -173,7 +178,9 @@ describe('/api/auth/register', () => {
       const data = await response.json()
 
       expect(response.status).toBe(201)
-      expect(data.message).toBe('User created successfully, but verification email could not be sent. You can request a new verification email later.')
+      expect(data.message).toBe(
+        'User created successfully, but verification email could not be sent. You can request a new verification email later.'
+      )
       expect(data.user).toEqual(mockUser)
     })
 

@@ -75,9 +75,9 @@ export default function ReportModal({
       if (onSuccess) {
         onSuccess()
       }
-      
+
       onClose()
-      
+
       // Reset form
       setFormData({
         type: '',
@@ -92,7 +92,9 @@ export default function ReportModal({
   }
 
   const handleInputChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >
   ) => {
     const { name, value } = e.target
     setFormData(prev => ({ ...prev, [name]: value }))
@@ -103,25 +105,40 @@ export default function ReportModal({
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto">
       {/* Backdrop */}
-      <div 
+      <div
         className="fixed inset-0 bg-black bg-opacity-50 transition-opacity"
         onClick={onClose}
       />
-      
+
       {/* Modal */}
       <div className="flex min-h-full items-center justify-center p-4">
         <div className="relative bg-white rounded-lg shadow-xl max-w-md w-full">
           {/* Header */}
           <div className="flex items-center justify-between p-6 border-b border-gray-200">
             <h2 className="text-xl font-semibold text-gray-900">
-              Report {targetType === 'user' ? 'User' : targetType === 'tool' ? 'Tool' : 'Message'}
+              Report{' '}
+              {targetType === 'user'
+                ? 'User'
+                : targetType === 'tool'
+                  ? 'Tool'
+                  : 'Message'}
             </h2>
             <button
               onClick={onClose}
               className="text-gray-400 hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-500 rounded-full p-1"
             >
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              <svg
+                className="w-6 h-6"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M6 18L18 6M6 6l12 12"
+                />
               </svg>
             </button>
           </div>
@@ -145,7 +162,10 @@ export default function ReportModal({
             <form onSubmit={handleSubmit} className="space-y-4">
               {/* Report Type */}
               <div>
-                <label htmlFor="type" className="block text-sm font-medium text-gray-700 mb-1">
+                <label
+                  htmlFor="type"
+                  className="block text-sm font-medium text-gray-700 mb-1"
+                >
                   Report Type *
                 </label>
                 <select
@@ -157,7 +177,7 @@ export default function ReportModal({
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
                 >
                   <option value="">Select a reason</option>
-                  {reportTypes.map((type) => (
+                  {reportTypes.map(type => (
                     <option key={type.value} value={type.value}>
                       {type.label}
                     </option>
@@ -167,7 +187,10 @@ export default function ReportModal({
 
               {/* Reason */}
               <div>
-                <label htmlFor="reason" className="block text-sm font-medium text-gray-700 mb-1">
+                <label
+                  htmlFor="reason"
+                  className="block text-sm font-medium text-gray-700 mb-1"
+                >
                   Reason *
                 </label>
                 <textarea
@@ -184,7 +207,10 @@ export default function ReportModal({
 
               {/* Additional Description */}
               <div>
-                <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-1">
+                <label
+                  htmlFor="description"
+                  className="block text-sm font-medium text-gray-700 mb-1"
+                >
                   Additional Details
                 </label>
                 <textarea
@@ -219,8 +245,9 @@ export default function ReportModal({
 
             <div className="mt-4 p-3 bg-yellow-50 border border-yellow-200 rounded-md">
               <p className="text-xs text-yellow-800">
-                <strong>Note:</strong> False reports may result in action against your account. 
-                Please only report content that violates our community guidelines.
+                <strong>Note:</strong> False reports may result in action
+                against your account. Please only report content that violates
+                our community guidelines.
               </p>
             </div>
           </div>

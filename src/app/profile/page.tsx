@@ -24,7 +24,7 @@ export default async function ProfilePage() {
       privacySettings: true,
       isEmailVerified: true,
       createdAt: true,
-    }
+    },
   })
 
   if (!user) {
@@ -33,9 +33,9 @@ export default async function ProfilePage() {
 
   // Parse privacy settings from JSON
   const privacySettings = (user.privacySettings as {
-    showEmail?: boolean;
-    showLocation?: boolean;
-    allowMessages?: boolean;
+    showEmail?: boolean
+    showLocation?: boolean
+    allowMessages?: boolean
   }) || {
     showEmail: false,
     showLocation: true,

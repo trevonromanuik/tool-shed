@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 :root {
   /* Base colors */
@@ -234,15 +234,18 @@ body {
 
 /* Smooth transitions for theme changes */
 * {
-  transition: background-color 0.2s ease-in-out, border-color 0.2s ease-in-out, color 0.2s ease-in-out;
+  transition:
+    background-color 0.2s ease-in-out,
+    border-color 0.2s ease-in-out,
+    color 0.2s ease-in-out;
 }
 
 /* Cursor pointer for interactive elements */
 button,
-[role="button"],
-[type="button"],
-[type="submit"],
-[type="reset"],
+[role='button'],
+[type='button'],
+[type='submit'],
+[type='reset'],
 a,
 label,
 select,
@@ -253,29 +256,29 @@ summary,
 
 /* Ensure clickable cards and interactive elements have pointer cursor */
 .tool-card,
-[data-clickable="true"],
+[data-clickable='true'],
 .clickable {
   cursor: pointer;
 }
 
 /* Disabled elements should not have pointer cursor */
 button:disabled,
-[role="button"]:disabled,
-[type="button"]:disabled,
-[type="submit"]:disabled,
-[type="reset"]:disabled,
-a[aria-disabled="true"],
+[role='button']:disabled,
+[type='button']:disabled,
+[type='submit']:disabled,
+[type='reset']:disabled,
+a[aria-disabled='true'],
 .disabled {
   cursor: not-allowed;
 }
 
 /* Input elements should have text cursor */
-input[type="text"],
-input[type="email"],
-input[type="password"],
-input[type="search"],
-input[type="url"],
-input[type="tel"],
+input[type='text'],
+input[type='email'],
+input[type='password'],
+input[type='search'],
+input[type='url'],
+input[type='tel'],
 textarea {
   cursor: text;
 }

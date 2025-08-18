@@ -23,7 +23,7 @@ export default function BorrowRequestForm({
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [showTemplates, setShowTemplates] = useState(false)
-  
+
   const [formData, setFormData] = useState({
     message: `Hi ${toolOwnerName}, I would like to borrow your ${toolName}. `,
     proposedStartDate: '',
@@ -37,7 +37,7 @@ export default function BorrowRequestForm({
     tomorrow.setDate(tomorrow.getDate() + 1)
     const dayAfter = new Date()
     dayAfter.setDate(dayAfter.getDate() + 2)
-    
+
     setFormData(prev => ({
       ...prev,
       proposedStartDate: tomorrow.toISOString().split('T')[0],
@@ -52,8 +52,12 @@ export default function BorrowRequestForm({
 
     try {
       // Convert dates to ISO strings
-      const startDateTime = new Date(formData.proposedStartDate + 'T09:00:00').toISOString()
-      const endDateTime = new Date(formData.proposedEndDate + 'T18:00:00').toISOString()
+      const startDateTime = new Date(
+        formData.proposedStartDate + 'T09:00:00'
+      ).toISOString()
+      const endDateTime = new Date(
+        formData.proposedEndDate + 'T18:00:00'
+      ).toISOString()
 
       const response = await fetch(`/api/tools/${toolId}/borrow-request`, {
         method: 'POST',
@@ -74,7 +78,7 @@ export default function BorrowRequestForm({
       }
 
       const result = await response.json()
-      
+
       if (onSuccess) {
         onSuccess()
       } else {
@@ -125,7 +129,10 @@ export default function BorrowRequestForm({
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <div className="flex items-center justify-between mb-1">
-            <label htmlFor="message" className="block text-sm font-medium text-gray-700">
+            <label
+              htmlFor="message"
+              className="block text-sm font-medium text-gray-700"
+            >
               Message *
             </label>
             <button
@@ -150,7 +157,10 @@ export default function BorrowRequestForm({
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label htmlFor="proposedStartDate" className="block text-sm font-medium text-gray-700 mb-1">
+            <label
+              htmlFor="proposedStartDate"
+              className="block text-sm font-medium text-gray-700 mb-1"
+            >
               Start Date *
             </label>
             <input
@@ -166,7 +176,10 @@ export default function BorrowRequestForm({
           </div>
 
           <div>
-            <label htmlFor="proposedEndDate" className="block text-sm font-medium text-gray-700 mb-1">
+            <label
+              htmlFor="proposedEndDate"
+              className="block text-sm font-medium text-gray-700 mb-1"
+            >
               End Date *
             </label>
             <input
@@ -176,14 +189,20 @@ export default function BorrowRequestForm({
               value={formData.proposedEndDate}
               onChange={handleInputChange}
               required
-              min={formData.proposedStartDate || new Date().toISOString().split('T')[0]}
+              min={
+                formData.proposedStartDate ||
+                new Date().toISOString().split('T')[0]
+              }
               className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             />
           </div>
         </div>
 
         <div>
-          <label htmlFor="additionalNotes" className="block text-sm font-medium text-gray-700 mb-1">
+          <label
+            htmlFor="additionalNotes"
+            className="block text-sm font-medium text-gray-700 mb-1"
+          >
             Additional Notes
           </label>
           <textarea
@@ -205,7 +224,7 @@ export default function BorrowRequestForm({
           >
             {isSubmitting ? 'Sending...' : 'Send Request'}
           </button>
-          
+
           {onCancel && (
             <button
               type="button"

@@ -7,7 +7,7 @@ import {
   getMockPrisma,
   createRequest,
   createMockSession,
-  createMockNotification
+  createMockNotification,
 } from '@/test/api-test-utils'
 
 // Get typed mocks
@@ -47,7 +47,7 @@ describe('/api/notifications', () => {
 
       const request = createRequest({
         method: 'GET',
-        url: 'http://localhost:3000/api/notifications'
+        url: 'http://localhost:3000/api/notifications',
       })
       const response = await GET(request)
       const data = await response.json()
@@ -70,7 +70,7 @@ describe('/api/notifications', () => {
 
       const request = createRequest({
         method: 'GET',
-        url: 'http://localhost:3000/api/notifications?limit=10&offset=20&unreadOnly=true'
+        url: 'http://localhost:3000/api/notifications?limit=10&offset=20&unreadOnly=true',
       })
       const response = await GET(request)
 
@@ -91,7 +91,7 @@ describe('/api/notifications', () => {
 
       const request = createRequest({
         method: 'GET',
-        url: 'http://localhost:3000/api/notifications'
+        url: 'http://localhost:3000/api/notifications',
       })
       const response = await GET(request)
       const data = await response.json()
@@ -104,11 +104,13 @@ describe('/api/notifications', () => {
       const mockSession = createMockSession()
       mockGetServerSession.mockResolvedValue(mockSession)
 
-      mockPrisma.notification.findMany.mockRejectedValue(new Error('Database error'))
+      mockPrisma.notification.findMany.mockRejectedValue(
+        new Error('Database error')
+      )
 
       const request = createRequest({
         method: 'GET',
-        url: 'http://localhost:3000/api/notifications'
+        url: 'http://localhost:3000/api/notifications',
       })
       const response = await GET(request)
       const data = await response.json()
@@ -133,7 +135,7 @@ describe('/api/notifications', () => {
         actionUrl: '/test',
         metadata: { test: true },
         createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
+        updatedAt: new Date().toISOString(),
       }
 
       mockPrisma.notification.create.mockResolvedValue(mockNotification)
@@ -237,7 +239,9 @@ describe('/api/notifications', () => {
       const mockSession = createMockSession()
       mockGetServerSession.mockResolvedValue(mockSession)
 
-      mockPrisma.notification.create.mockRejectedValue(new Error('Database error'))
+      mockPrisma.notification.create.mockRejectedValue(
+        new Error('Database error')
+      )
 
       const requestBody = {
         title: 'Test Notification',

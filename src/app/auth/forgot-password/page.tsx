@@ -11,7 +11,7 @@ export default function ForgotPasswordPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    
+
     if (!email.trim()) {
       setError('Email is required')
       return
@@ -60,16 +60,30 @@ export default function ForgotPasswordPage() {
           <div className="max-w-md mx-auto">
             <div className="bg-card border border-border rounded-lg p-6 shadow-sm text-center">
               <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                <svg className="w-8 h-8 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                <svg
+                  className="w-8 h-8 text-primary"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                  />
                 </svg>
               </div>
-              <h1 className="text-2xl font-bold text-foreground mb-2">Check Your Email</h1>
+              <h1 className="text-2xl font-bold text-foreground mb-2">
+                Check Your Email
+              </h1>
               <p className="text-muted-foreground mb-6">
-                If an account with that email exists, we&apos;ve sent you a password reset link.
+                If an account with that email exists, we&apos;ve sent you a
+                password reset link.
               </p>
               <p className="text-sm text-muted-foreground mb-6">
-                Didn&apos;t receive the email? Check your spam folder or try again.
+                Didn&apos;t receive the email? Check your spam folder or try
+                again.
               </p>
               <div className="space-y-3">
                 <button
@@ -81,7 +95,7 @@ export default function ForgotPasswordPage() {
                 >
                   Try Again
                 </button>
-                <Link 
+                <Link
                   href="/auth/signin"
                   className="block w-full border border-border text-foreground text-center py-2 px-4 rounded-md hover:bg-muted transition-colors"
                 >
@@ -101,9 +115,12 @@ export default function ForgotPasswordPage() {
         <div className="max-w-md mx-auto">
           <div className="bg-card border border-border rounded-lg p-6 shadow-sm">
             <div className="text-center mb-6">
-              <h1 className="text-2xl font-bold text-foreground">Forgot Password?</h1>
+              <h1 className="text-2xl font-bold text-foreground">
+                Forgot Password?
+              </h1>
               <p className="text-muted-foreground mt-2">
-                Enter your email address and we&apos;ll send you a link to reset your password
+                Enter your email address and we&apos;ll send you a link to reset
+                your password
               </p>
             </div>
 
@@ -115,14 +132,17 @@ export default function ForgotPasswordPage() {
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label htmlFor="email" className="block text-sm font-medium text-foreground mb-1">
+                <label
+                  htmlFor="email"
+                  className="block text-sm font-medium text-foreground mb-1"
+                >
                   Email Address
                 </label>
                 <input
                   type="email"
                   id="email"
                   value={email}
-                  onChange={(e) => {
+                  onChange={e => {
                     setEmail(e.target.value)
                     if (error) setError('')
                   }}
@@ -146,7 +166,10 @@ export default function ForgotPasswordPage() {
             <div className="mt-6 text-center">
               <p className="text-muted-foreground">
                 Remember your password?{' '}
-                <Link href="/auth/signin" className="text-primary hover:underline">
+                <Link
+                  href="/auth/signin"
+                  className="text-primary hover:underline"
+                >
                   Sign in
                 </Link>
               </p>

@@ -7,22 +7,16 @@ export async function POST(request: NextRequest) {
     const { email } = await request.json()
 
     if (!email) {
-      return NextResponse.json(
-        { error: 'Email is required' },
-        { status: 400 }
-      )
+      return NextResponse.json({ error: 'Email is required' }, { status: 400 })
     }
 
     // Find user by email
     const user = await prisma.user.findUnique({
-      where: { email }
+      where: { email },
     })
 
     if (!user) {
-      return NextResponse.json(
-        { error: 'User not found' },
-        { status: 404 }
-      )
+      return NextResponse.json({ error: 'User not found' }, { status: 404 })
     }
 
     if (user.isEmailVerified) {
@@ -42,7 +36,7 @@ export async function POST(request: NextRequest) {
         identifier: email,
         token,
         expires,
-      }
+      },
     })
 
     // TODO: Send verification email
@@ -53,9 +47,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       message: 'Verification email sent successfully',
       // In development, return the URL for testing
-      ...(process.env.NODE_ENV === 'development' && { verificationUrl })
+      ...(process.env.NODE_ENV === 'development' && { verificationUrl }),
     })
-
   } catch (error) {
     console.error('Send verification email error:', error)
     return NextResponse.json(
@@ -82,7 +75,7 @@ export async function GET(request: NextRequest) {
     const verificationToken = await prisma.verificationToken.findUnique({
       where: {
         token,
-      }
+      },
     })
 
     if (!verificationToken) {
@@ -95,9 +88,9 @@ export async function GET(request: NextRequest) {
     if (verificationToken.expires < new Date()) {
       // Delete expired token
       await prisma.verificationToken.delete({
-        where: { token }
+        where: { token },
       })
-      
+
       return NextResponse.json(
         { error: 'Verification token has expired' },
         { status: 400 }
@@ -114,18 +107,17 @@ export async function GET(request: NextRequest) {
     // Update user as verified
     await prisma.user.update({
       where: { email },
-      data: { isEmailVerified: true }
+      data: { isEmailVerified: true },
     })
 
     // Delete used token
     await prisma.verificationToken.delete({
-      where: { token }
+      where: { token },
     })
 
     return NextResponse.json({
-      message: 'Email verified successfully'
+      message: 'Email verified successfully',
     })
-
   } catch (error) {
     console.error('Verify email error:', error)
     return NextResponse.json(

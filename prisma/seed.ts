@@ -30,45 +30,47 @@ async function main() {
     prisma.category.create({
       data: {
         name: 'Power Tools',
-        description: 'Electric and battery-powered tools for construction and DIY projects',
-      }
+        description:
+          'Electric and battery-powered tools for construction and DIY projects',
+      },
     }),
     prisma.category.create({
       data: {
         name: 'Hand Tools',
         description: 'Manual tools for precision work and general maintenance',
-      }
+      },
     }),
     prisma.category.create({
       data: {
         name: 'Garden Tools',
-        description: 'Tools for gardening, landscaping, and outdoor maintenance',
-      }
+        description:
+          'Tools for gardening, landscaping, and outdoor maintenance',
+      },
     }),
     prisma.category.create({
       data: {
         name: 'Automotive',
         description: 'Tools for car maintenance and repair',
-      }
+      },
     }),
     prisma.category.create({
       data: {
         name: 'Measuring & Testing',
         description: 'Precision instruments for measuring and testing',
-      }
+      },
     }),
     prisma.category.create({
       data: {
         name: 'Safety Equipment',
         description: 'Personal protective equipment and safety gear',
-      }
+      },
     }),
   ])
 
   // Create users
   console.log('👥 Creating users...')
   const hashedPassword = await bcrypt.hash('password123', 12)
-  
+
   const users = await Promise.all([
     prisma.user.create({
       data: {
@@ -82,7 +84,7 @@ async function main() {
           showLocation: true,
           allowMessages: true,
         },
-      }
+      },
     }),
     prisma.user.create({
       data: {
@@ -96,7 +98,7 @@ async function main() {
           showLocation: true,
           allowMessages: true,
         },
-      }
+      },
     }),
     prisma.user.create({
       data: {
@@ -110,7 +112,7 @@ async function main() {
           showLocation: true,
           allowMessages: true,
         },
-      }
+      },
     }),
     prisma.user.create({
       data: {
@@ -124,7 +126,7 @@ async function main() {
           showLocation: true,
           allowMessages: true,
         },
-      }
+      },
     }),
     prisma.user.create({
       data: {
@@ -138,7 +140,7 @@ async function main() {
           showLocation: true,
           allowMessages: true,
         },
-      }
+      },
     }),
   ])
 
@@ -152,116 +154,181 @@ async function main() {
     prisma.tool.create({
       data: {
         name: 'DeWalt 20V Circular Saw',
-        description: 'Professional-grade circular saw with 7-1/4" blade. Perfect for framing and general construction. Includes battery and charger.',
+        description:
+          'Professional-grade circular saw with 7-1/4" blade. Perfect for framing and general construction. Includes battery and charger.',
         categoryId: categories[0].id, // Power Tools
         ownerId: users[0].id, // John
         isAvailable: true,
-        images: JSON.stringify(['https://images.unsplash.com/photo-1572981779307-38b8cabb2407?w=500']),
+        images: JSON.stringify([
+          'https://images.unsplash.com/photo-1572981779307-38b8cabb2407?w=500',
+        ]),
         tags: JSON.stringify(['construction', 'framing', 'dewalt', 'battery']),
-      }
+      },
     }),
     prisma.tool.create({
       data: {
         name: 'Bosch Hammer Drill',
-        description: 'Heavy-duty hammer drill for concrete and masonry work. Variable speed with hammer action.',
+        description:
+          'Heavy-duty hammer drill for concrete and masonry work. Variable speed with hammer action.',
         categoryId: categories[0].id, // Power Tools
         ownerId: users[0].id, // John
         isAvailable: true,
-        images: JSON.stringify(['https://images.unsplash.com/photo-1504148455328-c376907d081c?w=500']),
+        images: JSON.stringify([
+          'https://images.unsplash.com/photo-1504148455328-c376907d081c?w=500',
+        ]),
         tags: JSON.stringify(['concrete', 'masonry', 'bosch', 'drilling']),
-      }
+      },
     }),
     // Sarah's tools
     prisma.tool.create({
       data: {
         name: 'Milwaukee Impact Driver Set',
-        description: 'Professional impact driver with multiple bits and carrying case. Great for deck building and general construction.',
+        description:
+          'Professional impact driver with multiple bits and carrying case. Great for deck building and general construction.',
         categoryId: categories[0].id, // Power Tools
         ownerId: users[1].id, // Sarah
         isAvailable: true,
-        images: JSON.stringify(['https://images.unsplash.com/photo-1581833971358-2c8b550f87b3?w=500']),
-        tags: JSON.stringify(['milwaukee', 'impact', 'construction', 'professional']),
-      }
+        images: JSON.stringify([
+          'https://images.unsplash.com/photo-1581833971358-2c8b550f87b3?w=500',
+        ]),
+        tags: JSON.stringify([
+          'milwaukee',
+          'impact',
+          'construction',
+          'professional',
+        ]),
+      },
     }),
     prisma.tool.create({
       data: {
         name: 'Table Saw - Cabinet Style',
-        description: 'Professional cabinet table saw with 10" blade and fence system. Perfect for precision woodworking.',
+        description:
+          'Professional cabinet table saw with 10" blade and fence system. Perfect for precision woodworking.',
         categoryId: categories[0].id, // Power Tools
         ownerId: users[1].id, // Sarah
         isAvailable: false, // Currently borrowed
-        images: JSON.stringify(['https://images.unsplash.com/photo-1609205807107-e8ec2120f9de?w=500']),
-        tags: JSON.stringify(['woodworking', 'precision', 'cabinet', 'professional']),
-      }
+        images: JSON.stringify([
+          'https://images.unsplash.com/photo-1609205807107-e8ec2120f9de?w=500',
+        ]),
+        tags: JSON.stringify([
+          'woodworking',
+          'precision',
+          'cabinet',
+          'professional',
+        ]),
+      },
     }),
     // Mike's automotive tools
     prisma.tool.create({
       data: {
         name: 'Socket Set - 120 Piece',
-        description: 'Complete socket set with metric and standard sizes. Includes ratchets, extensions, and carrying case.',
+        description:
+          'Complete socket set with metric and standard sizes. Includes ratchets, extensions, and carrying case.',
         categoryId: categories[3].id, // Automotive
         ownerId: users[2].id, // Mike
         isAvailable: true,
-        images: JSON.stringify(['https://images.unsplash.com/photo-1581833971358-2c8b550f87b3?w=500']),
-        tags: JSON.stringify(['automotive', 'sockets', 'mechanic', 'complete-set']),
-      }
+        images: JSON.stringify([
+          'https://images.unsplash.com/photo-1581833971358-2c8b550f87b3?w=500',
+        ]),
+        tags: JSON.stringify([
+          'automotive',
+          'sockets',
+          'mechanic',
+          'complete-set',
+        ]),
+      },
     }),
     prisma.tool.create({
       data: {
         name: 'Car Jack and Stands',
-        description: 'Heavy-duty hydraulic jack with safety stands. Rated for 3 tons. Essential for car maintenance.',
+        description:
+          'Heavy-duty hydraulic jack with safety stands. Rated for 3 tons. Essential for car maintenance.',
         categoryId: categories[3].id, // Automotive
         ownerId: users[2].id, // Mike
         isAvailable: true,
-        images: JSON.stringify(['https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?w=500']),
-        tags: JSON.stringify(['automotive', 'safety', 'hydraulic', 'maintenance']),
-      }
+        images: JSON.stringify([
+          'https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?w=500',
+        ]),
+        tags: JSON.stringify([
+          'automotive',
+          'safety',
+          'hydraulic',
+          'maintenance',
+        ]),
+      },
     }),
     // Emily's garden tools
     prisma.tool.create({
       data: {
         name: 'Pressure Washer - Electric',
-        description: '2000 PSI electric pressure washer. Great for cleaning decks, driveways, and outdoor furniture.',
+        description:
+          '2000 PSI electric pressure washer. Great for cleaning decks, driveways, and outdoor furniture.',
         categoryId: categories[2].id, // Garden Tools
         ownerId: users[3].id, // Emily
         isAvailable: true,
-        images: JSON.stringify(['https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=500']),
+        images: JSON.stringify([
+          'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=500',
+        ]),
         tags: JSON.stringify(['cleaning', 'pressure', 'deck', 'driveway']),
-      }
+      },
     }),
     prisma.tool.create({
       data: {
         name: 'Chainsaw - 16 inch',
-        description: 'Gas-powered chainsaw for tree trimming and firewood cutting. Includes safety gear and extra chain.',
+        description:
+          'Gas-powered chainsaw for tree trimming and firewood cutting. Includes safety gear and extra chain.',
         categoryId: categories[2].id, // Garden Tools
         ownerId: users[3].id, // Emily
         isAvailable: true,
-        images: JSON.stringify(['https://images.unsplash.com/photo-1544966503-7cc5ac882d5f?w=500']),
-        tags: JSON.stringify(['chainsaw', 'tree-trimming', 'firewood', 'gas-powered']),
-      }
+        images: JSON.stringify([
+          'https://images.unsplash.com/photo-1544966503-7cc5ac882d5f?w=500',
+        ]),
+        tags: JSON.stringify([
+          'chainsaw',
+          'tree-trimming',
+          'firewood',
+          'gas-powered',
+        ]),
+      },
     }),
     // David's woodworking tools
     prisma.tool.create({
       data: {
         name: 'Router - Plunge Base',
-        description: 'Variable speed plunge router with multiple bits. Perfect for edge work and decorative cuts.',
+        description:
+          'Variable speed plunge router with multiple bits. Perfect for edge work and decorative cuts.',
         categoryId: categories[1].id, // Hand Tools
         ownerId: users[4].id, // David
         isAvailable: true,
-        images: JSON.stringify(['https://images.unsplash.com/photo-1609205807107-e8ec2120f9de?w=500']),
-        tags: JSON.stringify(['woodworking', 'router', 'decorative', 'precision']),
-      }
+        images: JSON.stringify([
+          'https://images.unsplash.com/photo-1609205807107-e8ec2120f9de?w=500',
+        ]),
+        tags: JSON.stringify([
+          'woodworking',
+          'router',
+          'decorative',
+          'precision',
+        ]),
+      },
     }),
     prisma.tool.create({
       data: {
         name: 'Clamp Set - Various Sizes',
-        description: 'Set of 12 clamps in various sizes for woodworking projects. Includes bar clamps and C-clamps.',
+        description:
+          'Set of 12 clamps in various sizes for woodworking projects. Includes bar clamps and C-clamps.',
         categoryId: categories[1].id, // Hand Tools
         ownerId: users[4].id, // David
         isAvailable: true,
-        images: JSON.stringify(['https://images.unsplash.com/photo-1609205807107-e8ec2120f9de?w=500']),
-        tags: JSON.stringify(['woodworking', 'clamps', 'assembly', 'various-sizes']),
-      }
+        images: JSON.stringify([
+          'https://images.unsplash.com/photo-1609205807107-e8ec2120f9de?w=500',
+        ]),
+        tags: JSON.stringify([
+          'woodworking',
+          'clamps',
+          'assembly',
+          'various-sizes',
+        ]),
+      },
     }),
   ])
 
@@ -278,7 +345,7 @@ async function main() {
         expectedReturnAt: new Date('2024-01-20'),
         status: 'BORROWED',
         notes: 'Borrowing for weekend woodworking project',
-      }
+      },
     }),
   ])
 
@@ -288,7 +355,8 @@ async function main() {
     prisma.toolRequest.create({
       data: {
         title: 'Need a Tile Saw for Bathroom Renovation',
-        description: 'Looking for a wet tile saw to cut ceramic tiles for a small bathroom project. Need it for about 3-4 days.',
+        description:
+          'Looking for a wet tile saw to cut ceramic tiles for a small bathroom project. Need it for about 3-4 days.',
         categoryId: categories[0].id, // Power Tools
         requesterId: users[0].id, // John
         images: JSON.stringify([]),
@@ -296,12 +364,13 @@ async function main() {
         neededUntil: new Date('2024-02-04'),
         status: 'ACTIVE',
         expiresAt: new Date('2024-03-01'),
-      }
+      },
     }),
     prisma.toolRequest.create({
       data: {
         title: 'Looking for Lawn Aerator',
-        description: 'Need a core aerator for spring lawn maintenance. Have about 1/4 acre to cover.',
+        description:
+          'Need a core aerator for spring lawn maintenance. Have about 1/4 acre to cover.',
         categoryId: categories[2].id, // Garden Tools
         requesterId: users[1].id, // Sarah
         images: JSON.stringify([]),
@@ -309,12 +378,13 @@ async function main() {
         neededUntil: new Date('2024-03-16'),
         status: 'ACTIVE',
         expiresAt: new Date('2024-04-01'),
-      }
+      },
     }),
     prisma.toolRequest.create({
       data: {
         title: 'Engine Hoist Needed',
-        description: 'Need an engine hoist for a weekend engine swap project. Must be rated for at least 1000 lbs.',
+        description:
+          'Need an engine hoist for a weekend engine swap project. Must be rated for at least 1000 lbs.',
         categoryId: categories[3].id, // Automotive
         requesterId: users[3].id, // Emily
         images: JSON.stringify([]),
@@ -322,7 +392,7 @@ async function main() {
         neededUntil: new Date('2024-02-12'),
         status: 'ACTIVE',
         expiresAt: new Date('2024-03-01'),
-      }
+      },
     }),
   ])
 
@@ -348,7 +418,7 @@ async function main() {
 }
 
 main()
-  .catch((e) => {
+  .catch(e => {
     console.error('❌ Error during seeding:', e)
     process.exit(1)
   })

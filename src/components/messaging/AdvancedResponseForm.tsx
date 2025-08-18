@@ -31,9 +31,10 @@ export default function AdvancedResponseForm({
 }: AdvancedResponseFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [formData, setFormData] = useState({
-    message: responseType === 'approve' 
-      ? `Great! I approve your request to borrow my ${originalRequest.toolName}. ` 
-      : `Sorry, I cannot approve this request at this time.`,
+    message:
+      responseType === 'approve'
+        ? `Great! I approve your request to borrow my ${originalRequest.toolName}. `
+        : `Sorry, I cannot approve this request at this time.`,
     startDate: originalRequest.proposedStartDate?.split('T')[0] || '',
     endDate: originalRequest.proposedEndDate?.split('T')[0] || '',
     conditions: '',
@@ -77,12 +78,16 @@ export default function AdvancedResponseForm({
       // Only include proposed terms for approvals and if the user wants to specify them
       if (responseType === 'approve' && formData.useProposedTerms) {
         submitData.proposedTerms = {}
-        
+
         if (formData.startDate) {
-          submitData.proposedTerms.startDate = new Date(formData.startDate + 'T09:00:00').toISOString()
+          submitData.proposedTerms.startDate = new Date(
+            formData.startDate + 'T09:00:00'
+          ).toISOString()
         }
         if (formData.endDate) {
-          submitData.proposedTerms.endDate = new Date(formData.endDate + 'T18:00:00').toISOString()
+          submitData.proposedTerms.endDate = new Date(
+            formData.endDate + 'T18:00:00'
+          ).toISOString()
         }
         if (formData.conditions) {
           submitData.proposedTerms.conditions = formData.conditions
@@ -112,7 +117,10 @@ export default function AdvancedResponseForm({
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Response Message */}
         <div>
-          <label htmlFor="message" className="block text-sm font-medium text-gray-700 mb-1">
+          <label
+            htmlFor="message"
+            className="block text-sm font-medium text-gray-700 mb-1"
+          >
             Response Message *
           </label>
           <textarea
@@ -139,7 +147,10 @@ export default function AdvancedResponseForm({
                 onChange={handleInputChange}
                 className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
               />
-              <label htmlFor="useProposedTerms" className="ml-2 block text-sm text-gray-700">
+              <label
+                htmlFor="useProposedTerms"
+                className="ml-2 block text-sm text-gray-700"
+              >
                 Specify terms and conditions
               </label>
             </div>
@@ -149,7 +160,10 @@ export default function AdvancedResponseForm({
                 {/* Dates */}
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label htmlFor="startDate" className="block text-sm font-medium text-gray-700 mb-1">
+                    <label
+                      htmlFor="startDate"
+                      className="block text-sm font-medium text-gray-700 mb-1"
+                    >
                       Start Date
                     </label>
                     <input
@@ -164,7 +178,10 @@ export default function AdvancedResponseForm({
                   </div>
 
                   <div>
-                    <label htmlFor="endDate" className="block text-sm font-medium text-gray-700 mb-1">
+                    <label
+                      htmlFor="endDate"
+                      className="block text-sm font-medium text-gray-700 mb-1"
+                    >
                       End Date
                     </label>
                     <input
@@ -173,7 +190,10 @@ export default function AdvancedResponseForm({
                       name="endDate"
                       value={formData.endDate}
                       onChange={handleInputChange}
-                      min={formData.startDate || new Date().toISOString().split('T')[0]}
+                      min={
+                        formData.startDate ||
+                        new Date().toISOString().split('T')[0]
+                      }
                       className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     />
                   </div>
@@ -182,7 +202,10 @@ export default function AdvancedResponseForm({
                 {/* Locations */}
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label htmlFor="pickupLocation" className="block text-sm font-medium text-gray-700 mb-1">
+                    <label
+                      htmlFor="pickupLocation"
+                      className="block text-sm font-medium text-gray-700 mb-1"
+                    >
                       Pickup Location
                     </label>
                     <input
@@ -197,7 +220,10 @@ export default function AdvancedResponseForm({
                   </div>
 
                   <div>
-                    <label htmlFor="returnLocation" className="block text-sm font-medium text-gray-700 mb-1">
+                    <label
+                      htmlFor="returnLocation"
+                      className="block text-sm font-medium text-gray-700 mb-1"
+                    >
                       Return Location
                     </label>
                     <input
@@ -214,7 +240,10 @@ export default function AdvancedResponseForm({
 
                 {/* Conditions */}
                 <div>
-                  <label htmlFor="conditions" className="block text-sm font-medium text-gray-700 mb-1">
+                  <label
+                    htmlFor="conditions"
+                    className="block text-sm font-medium text-gray-700 mb-1"
+                  >
                     Additional Conditions
                   </label>
                   <textarea
@@ -243,7 +272,9 @@ export default function AdvancedResponseForm({
                 : 'bg-red-600 hover:bg-red-700 focus:ring-red-500'
             }`}
           >
-            {isSubmitting ? 'Sending...' : `${responseType === 'approve' ? 'Approve' : 'Decline'} Request`}
+            {isSubmitting
+              ? 'Sending...'
+              : `${responseType === 'approve' ? 'Approve' : 'Decline'} Request`}
           </button>
           <button
             type="button"

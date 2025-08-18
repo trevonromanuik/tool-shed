@@ -15,14 +15,22 @@ test.describe('Homepage', () => {
     // Check hero section
     await expect(page.getByText('Share Tools,')).toBeVisible()
     await expect(page.getByText('Build Community')).toBeVisible()
-    await expect(page.getByText(/Borrow what you need, lend what you have/)).toBeVisible()
+    await expect(
+      page.getByText(/Borrow what you need, lend what you have/)
+    ).toBeVisible()
 
     // Check CTA buttons
-    await expect(page.getByRole('link', { name: 'Browse Tools' }).first()).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Add Your Tools' })).toBeVisible()
+    await expect(
+      page.getByRole('link', { name: 'Browse Tools' }).first()
+    ).toBeVisible()
+    await expect(
+      page.getByRole('link', { name: 'Add Your Tools' })
+    ).toBeVisible()
   })
 
-  test('should navigate to browse page when clicking Browse Tools', async ({ page }) => {
+  test('should navigate to browse page when clicking Browse Tools', async ({
+    page,
+  }) => {
     await page.goto('/')
 
     // Click the Browse Tools button in the hero section
@@ -32,7 +40,9 @@ test.describe('Homepage', () => {
     await expect(page).toHaveURL('/browse')
   })
 
-  test('should navigate to add-tool page when clicking Add Your Tools', async ({ page }) => {
+  test('should navigate to add-tool page when clicking Add Your Tools', async ({
+    page,
+  }) => {
     await page.goto('/')
 
     // Click the Add Your Tools button
@@ -60,8 +70,12 @@ test.describe('Homepage', () => {
 
     // Check footer elements
     await expect(page.getByText('© 2024 Tool Shed')).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Privacy Policy' })).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Terms of Service' })).toBeVisible()
+    await expect(
+      page.getByRole('link', { name: 'Privacy Policy' })
+    ).toBeVisible()
+    await expect(
+      page.getByRole('link', { name: 'Terms of Service' })
+    ).toBeVisible()
   })
 
   test('should be responsive on mobile', async ({ page }) => {

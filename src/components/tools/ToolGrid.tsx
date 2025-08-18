@@ -3,55 +3,15 @@
 import { useState } from 'react'
 import ToolCard from './ToolCard'
 import { Button } from '@/components/ui/button'
-import { 
+import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { 
-  Grid3X3, 
-  List, 
-
-  ChevronLeft,
-  ChevronRight
-} from 'lucide-react'
-
-interface ToolOwner {
-  id: string
-  name: string
-  email: string
-}
-
-interface ToolCategory {
-  id: string
-  name: string
-}
-
-interface Tool {
-  id: string
-  name: string
-  description: string
-  images: string[]
-  tags: string[]
-  isAvailable: boolean
-  createdAt: string
-  owner: ToolOwner
-  category: ToolCategory
-  _count?: {
-    reviews: number
-  }
-}
-
-interface Pagination {
-  page: number
-  limit: number
-  totalCount: number
-  totalPages: number
-  hasNext: boolean
-  hasPrev: boolean
-}
+import { Grid3X3, List, ChevronLeft, ChevronRight } from 'lucide-react'
+import type { Tool, Pagination } from '@/app/types'
 
 interface ToolGridProps {
   tools: Tool[]
@@ -74,7 +34,7 @@ export default function ToolGrid({
   onSortChange,
   onPageChange,
   showFilters = true,
-  className = ''
+  className = '',
 }: ToolGridProps) {
   const [sortBy, setSortBy] = useState('newest')
 
@@ -101,12 +61,14 @@ export default function ToolGrid({
             </div>
           </div>
         )}
-        
-        <div className={`grid gap-6 ${
-          viewMode === 'grid' 
-            ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4' 
-            : 'grid-cols-1'
-        }`}>
+
+        <div
+          className={`grid gap-6 ${
+            viewMode === 'grid'
+              ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
+              : 'grid-cols-1'
+          }`}
+        >
           {Array.from({ length: 8 }).map((_, index) => (
             <div key={index} className="space-y-3">
               <div className="aspect-[4/3] bg-muted animate-pulse rounded-lg" />
@@ -133,9 +95,7 @@ export default function ToolGrid({
           <p className="text-muted-foreground mb-4">
             Try adjusting your search criteria or browse different categories.
           </p>
-          <Button variant="outline">
-            Browse All Tools
-          </Button>
+          <Button variant="outline">Browse All Tools</Button>
         </div>
       </div>
     )
@@ -162,7 +122,12 @@ export default function ToolGrid({
 
             {pagination && (
               <div className="text-sm text-muted-foreground">
-                Showing {((pagination.page - 1) * pagination.limit) + 1}-{Math.min(pagination.page * pagination.limit, pagination.totalCount)} of {pagination.totalCount} tools
+                Showing {(pagination.page - 1) * pagination.limit + 1}-
+                {Math.min(
+                  pagination.page * pagination.limit,
+                  pagination.totalCount
+                )}{' '}
+                of {pagination.totalCount} tools
               </div>
             )}
           </div>
@@ -193,12 +158,14 @@ export default function ToolGrid({
       )}
 
       {/* Tools Grid */}
-      <div className={`grid gap-6 ${
-        viewMode === 'grid' 
-          ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4' 
-          : 'grid-cols-1'
-      }`}>
-        {tools.map((tool) => (
+      <div
+        className={`grid gap-6 ${
+          viewMode === 'grid'
+            ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
+            : 'grid-cols-1'
+        }`}
+      >
+        {tools.map(tool => (
           <ToolCard
             key={tool.id}
             tool={tool}
@@ -222,30 +189,35 @@ export default function ToolGrid({
           </Button>
 
           <div className="flex items-center space-x-1">
-            {Array.from({ length: Math.min(5, pagination.totalPages) }, (_, i) => {
-              let pageNum
-              if (pagination.totalPages <= 5) {
-                pageNum = i + 1
-              } else if (pagination.page <= 3) {
-                pageNum = i + 1
-              } else if (pagination.page >= pagination.totalPages - 2) {
-                pageNum = pagination.totalPages - 4 + i
-              } else {
-                pageNum = pagination.page - 2 + i
-              }
+            {Array.from(
+              { length: Math.min(5, pagination.totalPages) },
+              (_, i) => {
+                let pageNum
+                if (pagination.totalPages <= 5) {
+                  pageNum = i + 1
+                } else if (pagination.page <= 3) {
+                  pageNum = i + 1
+                } else if (pagination.page >= pagination.totalPages - 2) {
+                  pageNum = pagination.totalPages - 4 + i
+                } else {
+                  pageNum = pagination.page - 2 + i
+                }
 
-              return (
-                <Button
-                  key={pageNum}
-                  variant={pageNum === pagination.page ? 'default' : 'outline'}
-                  size="sm"
-                  className="h-8 w-8 p-0"
-                  onClick={() => handlePageChange(pageNum)}
-                >
-                  {pageNum}
-                </Button>
-              )
-            })}
+                return (
+                  <Button
+                    key={pageNum}
+                    variant={
+                      pageNum === pagination.page ? 'default' : 'outline'
+                    }
+                    size="sm"
+                    className="h-8 w-8 p-0"
+                    onClick={() => handlePageChange(pageNum)}
+                  >
+                    {pageNum}
+                  </Button>
+                )
+              }
+            )}
           </div>
 
           <Button

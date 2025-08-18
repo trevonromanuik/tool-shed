@@ -1,11 +1,11 @@
 /**
  * @jest-environment node
  */
-import { 
-  setupTestEnvironment, 
+import {
+  setupTestEnvironment,
   getMockGetServerSession,
   getMockPrisma,
-  createMockSession
+  createMockSession,
 } from '@/test/api-test-utils'
 
 // Get typed mocks
@@ -55,7 +55,9 @@ describe('/api/notifications/mark-all-read', () => {
       const mockSession = createMockSession()
       mockGetServerSession.mockResolvedValue(mockSession)
 
-      mockPrisma.notification.updateMany.mockRejectedValue(new Error('Database error'))
+      mockPrisma.notification.updateMany.mockRejectedValue(
+        new Error('Database error')
+      )
 
       const response = await POST()
       const data = await response.json()

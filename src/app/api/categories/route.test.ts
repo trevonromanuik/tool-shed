@@ -4,7 +4,7 @@
 import {
   setupTestEnvironment,
   getMockPrisma,
-  createRequest
+  createRequest,
 } from '@/test/api-test-utils'
 
 // Get typed mocks
@@ -27,7 +27,7 @@ describe('/api/categories', () => {
 
       const request = createRequest({
         method: 'GET',
-        url: 'http://localhost:3000/api/categories'
+        url: 'http://localhost:3000/api/categories',
       })
       const response = await GET(request)
       const data = await response.json()
@@ -59,7 +59,7 @@ describe('/api/categories', () => {
 
       const request = createRequest({
         method: 'GET',
-        url: 'http://localhost:3000/api/categories?includeCount=true'
+        url: 'http://localhost:3000/api/categories?includeCount=true',
       })
       const response = await GET(request)
       const data = await response.json()
@@ -83,11 +83,13 @@ describe('/api/categories', () => {
     })
 
     it('should handle database errors', async () => {
-      mockPrisma.category.findMany.mockRejectedValue(new Error('Database error'))
+      mockPrisma.category.findMany.mockRejectedValue(
+        new Error('Database error')
+      )
 
       const request = createRequest({
         method: 'GET',
-        url: 'http://localhost:3000/api/categories'
+        url: 'http://localhost:3000/api/categories',
       })
       const response = await GET(request)
       const data = await response.json()

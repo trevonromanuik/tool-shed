@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
-import { 
+import {
   Search,
   Wrench,
   Hammer,
@@ -16,24 +16,19 @@ import {
   Shield,
   Package,
   ArrowRight,
-  Loader2
+  Loader2,
 } from 'lucide-react'
-
-interface Category {
-  id: string
-  name: string
-  description: string
-  _count?: {
-    tools: number
-  }
-}
+import type { Category } from '@/app/types'
 
 // Category icons mapping
-const categoryIcons: Record<string, React.ComponentType<{ className?: string }>> = {
+const categoryIcons: Record<
+  string,
+  React.ComponentType<{ className?: string }>
+> = {
   'Power Tools': Wrench,
   'Hand Tools': Hammer,
   'Garden Tools': Leaf,
-  'Automotive': Car,
+  Automotive: Car,
   'Measuring & Testing': Ruler,
   'Safety Equipment': Shield,
 }
@@ -61,12 +56,16 @@ export default function CategoriesPage() {
     fetchCategories()
   }, [])
 
-  const filteredCategories = categories.filter(category =>
-    category.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    category.description.toLowerCase().includes(searchTerm.toLowerCase())
+  const filteredCategories = categories.filter(
+    category =>
+      category.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      category.description.toLowerCase().includes(searchTerm.toLowerCase())
   )
 
-  const totalTools = categories.reduce((sum, category) => sum + (category._count?.tools || 0), 0)
+  const totalTools = categories.reduce(
+    (sum, category) => sum + (category._count?.tools || 0),
+    0
+  )
 
   if (loading) {
     return (
@@ -105,7 +104,7 @@ export default function CategoriesPage() {
           <Input
             placeholder="Search categories..."
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            onChange={e => setSearchTerm(e.target.value)}
             className="pl-10"
           />
         </div>
@@ -114,7 +113,7 @@ export default function CategoriesPage() {
       {/* Categories Grid */}
       {filteredCategories.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredCategories.map((category) => {
+          {filteredCategories.map(category => {
             const IconComponent = categoryIcons[category.name] || Package
             const toolCount = category._count?.tools || 0
 
@@ -127,7 +126,9 @@ export default function CategoriesPage() {
                         <div className="p-2 bg-primary/10 rounded-lg group-hover:bg-primary/20 transition-colors">
                           <IconComponent className="h-6 w-6 text-primary" />
                         </div>
-                        <CardTitle className="text-lg">{category.name}</CardTitle>
+                        <CardTitle className="text-lg">
+                          {category.name}
+                        </CardTitle>
                       </div>
                       <ArrowRight className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
                     </div>
@@ -168,17 +169,22 @@ export default function CategoriesPage() {
       {/* Popular Categories Section */}
       {searchTerm === '' && (
         <div className="mt-16">
-          <h2 className="text-2xl font-bold mb-6 text-center">Popular Categories</h2>
+          <h2 className="text-2xl font-bold mb-6 text-center">
+            Popular Categories
+          </h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {categories
               .sort((a, b) => (b._count?.tools || 0) - (a._count?.tools || 0))
               .slice(0, 4)
-              .map((category) => {
+              .map(category => {
                 const IconComponent = categoryIcons[category.name] || Package
                 const toolCount = category._count?.tools || 0
 
                 return (
-                  <Link key={category.id} href={`/browse?category=${category.id}`}>
+                  <Link
+                    key={category.id}
+                    href={`/browse?category=${category.id}`}
+                  >
                     <Card className="hover:shadow-md transition-shadow cursor-pointer text-center p-6">
                       <div className="flex flex-col items-center space-y-3">
                         <div className="p-3 bg-primary/10 rounded-full">
@@ -203,15 +209,16 @@ export default function CategoriesPage() {
       <div className="mt-16 text-center">
         <Card className="max-w-2xl mx-auto">
           <CardContent className="pt-8 pb-8">
-            <h3 className="text-xl font-semibold mb-2">Can&apos;t find what you&apos;re looking for?</h3>
+            <h3 className="text-xl font-semibold mb-2">
+              Can&apos;t find what you&apos;re looking for?
+            </h3>
             <p className="text-muted-foreground mb-6">
-              Browse all available tools or post a request to let the community know what you need.
+              Browse all available tools or post a request to let the community
+              know what you need.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link href="/browse">
-                <Button className="w-full sm:w-auto">
-                  Browse All Tools
-                </Button>
+                <Button className="w-full sm:w-auto">Browse All Tools</Button>
               </Link>
               <Link href="/requests/new">
                 <Button variant="outline" className="w-full sm:w-auto">

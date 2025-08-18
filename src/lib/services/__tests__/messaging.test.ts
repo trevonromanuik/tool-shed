@@ -26,9 +26,11 @@ describe('MessagingService', () => {
       }
 
       mockPrisma.conversation.findFirst.mockResolvedValue(null)
-      mockPrisma.$transaction.mockImplementation(async (callback: (tx: PrismaClient) => Promise<unknown>) => {
-        return await callback(mockPrisma)
-      })
+      mockPrisma.$transaction.mockImplementation(
+        async (callback: (tx: PrismaClient) => Promise<unknown>) => {
+          return await callback(mockPrisma)
+        }
+      )
       mockPrisma.conversation.create.mockResolvedValue(mockConversation)
 
       const result = await MessagingService.createConversation({
@@ -40,10 +42,7 @@ describe('MessagingService', () => {
           toolId: undefined,
           title: undefined,
           participants: {
-            create: [
-              { userId: 'user-1' },
-              { userId: 'user-2' },
-            ],
+            create: [{ userId: 'user-1' }, { userId: 'user-2' }],
           },
         },
         include: {
@@ -82,10 +81,7 @@ describe('MessagingService', () => {
     it('should return existing conversation if found', async () => {
       const existingConversation = {
         id: 'conv-1',
-        participants: [
-          { userId: 'user-1' },
-          { userId: 'user-2' },
-        ],
+        participants: [{ userId: 'user-1' }, { userId: 'user-2' }],
       }
 
       mockPrisma.conversation.findFirst.mockResolvedValue(existingConversation)
@@ -110,10 +106,14 @@ describe('MessagingService', () => {
         conversationId: 'conv-1',
       }
 
-      mockPrisma.conversationParticipant.findFirst.mockResolvedValue(mockParticipant)
-      mockPrisma.$transaction.mockImplementation(async (callback: (tx: PrismaClient) => Promise<unknown>) => {
-        return await callback(mockPrisma)
-      })
+      mockPrisma.conversationParticipant.findFirst.mockResolvedValue(
+        mockParticipant
+      )
+      mockPrisma.$transaction.mockImplementation(
+        async (callback: (tx: PrismaClient) => Promise<unknown>) => {
+          return await callback(mockPrisma)
+        }
+      )
       mockPrisma.message.create.mockResolvedValue(mockMessage)
       mockPrisma.conversation.update.mockResolvedValue({
         id: 'conv-1',
@@ -222,7 +222,9 @@ describe('MessagingService', () => {
         { id: 'msg-2', content: 'Hi', createdAt: new Date() },
       ]
 
-      mockPrisma.conversationParticipant.findFirst.mockResolvedValue(mockParticipant)
+      mockPrisma.conversationParticipant.findFirst.mockResolvedValue(
+        mockParticipant
+      )
       mockPrisma.message.findMany.mockResolvedValue(mockMessages)
 
       const result = await MessagingService.getMessages({
@@ -249,10 +251,14 @@ describe('MessagingService', () => {
     it('should mark messages as read', async () => {
       const mockParticipant = { id: 'participant-1' }
 
-      mockPrisma.conversationParticipant.findFirst.mockResolvedValue(mockParticipant)
-      mockPrisma.$transaction.mockImplementation(async (callback: (tx: PrismaClient) => Promise<unknown>) => {
-        return await callback(mockPrisma)
-      })
+      mockPrisma.conversationParticipant.findFirst.mockResolvedValue(
+        mockParticipant
+      )
+      mockPrisma.$transaction.mockImplementation(
+        async (callback: (tx: PrismaClient) => Promise<unknown>) => {
+          return await callback(mockPrisma)
+        }
+      )
       mockPrisma.conversationParticipant.update.mockResolvedValue({
         id: 'participant-1',
         conversationId: 'conv-1',
@@ -264,7 +270,10 @@ describe('MessagingService', () => {
       })
       mockPrisma.messageReadReceipt.createMany.mockResolvedValue({ count: 2 })
 
-      await MessagingService.markMessagesAsRead('conv-1', 'user-1', ['msg-1', 'msg-2'])
+      await MessagingService.markMessagesAsRead('conv-1', 'user-1', [
+        'msg-1',
+        'msg-2',
+      ])
 
       expect(mockPrisma.conversationParticipant.update).toHaveBeenCalledWith({
         where: { id: 'participant-1' },
@@ -286,10 +295,16 @@ describe('MessagingService', () => {
       const mockParticipant = { id: 'participant-1' }
       const mockConversation = { id: 'conv-1', isArchived: true }
 
-      mockPrisma.conversationParticipant.findFirst.mockResolvedValue(mockParticipant)
+      mockPrisma.conversationParticipant.findFirst.mockResolvedValue(
+        mockParticipant
+      )
       mockPrisma.conversation.update.mockResolvedValue(mockConversation)
 
-      const result = await MessagingService.archiveConversation('conv-1', 'user-1', true)
+      const result = await MessagingService.archiveConversation(
+        'conv-1',
+        'user-1',
+        true
+      )
 
       expect(mockPrisma.conversation.update).toHaveBeenCalledWith({
         where: { id: 'conv-1' },
@@ -305,10 +320,17 @@ describe('MessagingService', () => {
       const mockParticipant = { id: 'participant-1' }
       const mockUpdatedParticipant = { id: 'participant-1', leftAt: new Date() }
 
-      mockPrisma.conversationParticipant.findFirst.mockResolvedValue(mockParticipant)
-      mockPrisma.conversationParticipant.update.mockResolvedValue(mockUpdatedParticipant)
+      mockPrisma.conversationParticipant.findFirst.mockResolvedValue(
+        mockParticipant
+      )
+      mockPrisma.conversationParticipant.update.mockResolvedValue(
+        mockUpdatedParticipant
+      )
 
-      const result = await MessagingService.leaveConversation('conv-1', 'user-1')
+      const result = await MessagingService.leaveConversation(
+        'conv-1',
+        'user-1'
+      )
 
       expect(mockPrisma.conversationParticipant.update).toHaveBeenCalledWith({
         where: { id: 'participant-1' },

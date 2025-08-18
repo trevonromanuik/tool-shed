@@ -9,13 +9,15 @@ import { formatZodError } from '@/lib/utils/validation'
 const respondToRequestSchema = z.object({
   response: z.enum(['approve', 'decline']),
   message: z.string().min(1),
-  proposedTerms: z.object({
-    startDate: z.string().datetime().optional(),
-    endDate: z.string().datetime().optional(),
-    conditions: z.string().optional(),
-    pickupLocation: z.string().optional(),
-    returnLocation: z.string().optional(),
-  }).optional(),
+  proposedTerms: z
+    .object({
+      startDate: z.string().datetime().optional(),
+      endDate: z.string().datetime().optional(),
+      conditions: z.string().optional(),
+      pickupLocation: z.string().optional(),
+      returnLocation: z.string().optional(),
+    })
+    .optional(),
 })
 
 export async function POST(
@@ -56,12 +58,18 @@ export async function POST(
 
     // Verify the current user is the tool owner
     if (originalMessage.conversation.tool?.ownerId !== session.user.id) {
-      return NextResponse.json({ error: 'Only the tool owner can respond to this request' }, { status: 403 })
+      return NextResponse.json(
+        { error: 'Only the tool owner can respond to this request' },
+        { status: 403 }
+      )
     }
 
     // Verify this is a borrowing request
     if (originalMessage.messageType !== 'BORROWING_REQUEST') {
-      return NextResponse.json({ error: 'This is not a borrowing request' }, { status: 400 })
+      return NextResponse.json(
+        { error: 'This is not a borrowing request' },
+        { status: 400 }
+      )
     }
 
     // Check if already responded
@@ -75,11 +83,15 @@ export async function POST(
     })
 
     if (existingResponse) {
-      return NextResponse.json({ error: 'You have already responded to this request' }, { status: 400 })
+      return NextResponse.json(
+        { error: 'You have already responded to this request' },
+        { status: 400 }
+      )
     }
 
-    const responseType = validatedData.response === 'approve' ? 'APPROVAL' : 'DECLINE'
-    
+    const responseType =
+      validatedData.response === 'approve' ? 'APPROVAL' : 'DECLINE'
+
     // Create response metadata
     const responseMetadata: Record<string, unknown> = {
       originalRequestId: originalMessage.id,
@@ -108,8 +120,9 @@ export async function POST(
       where: { id: originalMessage.id },
       data: {
         metadata: {
-          ...(originalMessage.metadata as Record<string, unknown> || {}),
-          status: validatedData.response === 'approve' ? 'approved' : 'declined',
+          ...((originalMessage.metadata as Record<string, unknown>) || {}),
+          status:
+            validatedData.response === 'approve' ? 'approved' : 'declined',
           respondedAt: new Date().toISOString(),
           responseMessageId: responseMessage.id,
         },
@@ -135,8 +148,12 @@ export async function POST(
     })
 
     // If approved, create a borrowed tool record
-    if (validatedData.response === 'approve' && originalMessage.conversation.tool) {
-      const originalMetadata = originalMessage.metadata as Record<string, unknown> || {}
+    if (
+      validatedData.response === 'approve' &&
+      originalMessage.conversation.tool
+    ) {
+      const originalMetadata =
+        (originalMessage.metadata as Record<string, unknown>) || {}
       const proposedStartDate = originalMetadata.proposedStartDate as string
       const proposedEndDate = originalMetadata.proposedEndDate as string
 
@@ -167,12 +184,9 @@ export async function POST(
     })
   } catch (error) {
     console.error('Error responding to borrow request:', error)
-    
+
     if (error instanceof z.ZodError) {
-      return NextResponse.json(
-        formatZodError(error),
-        { status: 400 }
-      )
+      return NextResponse.json(formatZodError(error), { status: 400 })
     }
 
     return NextResponse.json(

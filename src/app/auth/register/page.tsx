@@ -12,5 +12,6 @@ export default function RegisterPage() {
 
 export const metadata = {
   title: 'Register - Tool Shed',
-  description: 'Create your Tool Shed account to start sharing tools with your community',
+  description:
+    'Create your Tool Shed account to start sharing tools with your community',
 }

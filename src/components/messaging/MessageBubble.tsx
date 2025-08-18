@@ -41,7 +41,11 @@ interface MessageBubbleProps {
   currentUserId: string
   conversationId: string
   isLastMessage?: boolean
-  onResponse?: (messageId: string, response: 'approve' | 'decline', message?: string) => void
+  onResponse?: (
+    messageId: string,
+    response: 'approve' | 'decline',
+    message?: string
+  ) => void
 }
 
 export default function MessageBubble({
@@ -61,13 +65,15 @@ export default function MessageBubble({
     })
   }
 
-
-
   // Special message types
   if (message.messageType === 'BORROWING_REQUEST') {
     return (
-      <div className={`flex ${isCurrentUser ? 'justify-end' : 'justify-start'} mb-4`}>
-        <div className={`max-w-xs lg:max-w-md ${isCurrentUser ? 'order-2' : 'order-1'}`}>
+      <div
+        className={`flex ${isCurrentUser ? 'justify-end' : 'justify-start'} mb-4`}
+      >
+        <div
+          className={`max-w-xs lg:max-w-md ${isCurrentUser ? 'order-2' : 'order-1'}`}
+        >
           <BorrowRequestMessage
             message={{
               id: message.id,
@@ -94,8 +100,12 @@ export default function MessageBubble({
 
   if (message.messageType === 'APPROVAL' || message.messageType === 'DECLINE') {
     return (
-      <div className={`flex ${isCurrentUser ? 'justify-end' : 'justify-start'} mb-4`}>
-        <div className={`max-w-xs lg:max-w-md ${isCurrentUser ? 'order-2' : 'order-1'}`}>
+      <div
+        className={`flex ${isCurrentUser ? 'justify-end' : 'justify-start'} mb-4`}
+      >
+        <div
+          className={`max-w-xs lg:max-w-md ${isCurrentUser ? 'order-2' : 'order-1'}`}
+        >
           <ResponseMessage
             message={{
               id: message.id,
@@ -127,7 +137,9 @@ export default function MessageBubble({
 
   // Regular text message
   return (
-    <div className={`flex ${isCurrentUser ? 'justify-end' : 'justify-start'} mb-4`}>
+    <div
+      className={`flex ${isCurrentUser ? 'justify-end' : 'justify-start'} mb-4`}
+    >
       {/* Avatar for other users */}
       {!isCurrentUser && (
         <div className="flex-shrink-0 mr-3">
@@ -150,7 +162,9 @@ export default function MessageBubble({
       )}
 
       {/* Message content */}
-      <div className={`max-w-xs lg:max-w-md ${isCurrentUser ? 'order-2' : 'order-1'}`}>
+      <div
+        className={`max-w-xs lg:max-w-md ${isCurrentUser ? 'order-2' : 'order-1'}`}
+      >
         {/* Reply indicator */}
         {message.replyTo && (
           <div className="mb-2 p-2 bg-gray-100 rounded border-l-4 border-gray-300">
@@ -221,41 +235,57 @@ export default function MessageBubble({
         </div>
 
         {/* Timestamp and read receipts */}
-        <div className={`flex items-center mt-1 space-x-2 ${
-          isCurrentUser ? 'justify-end' : 'justify-start'
-        }`}>
+        <div
+          className={`flex items-center mt-1 space-x-2 ${
+            isCurrentUser ? 'justify-end' : 'justify-start'
+          }`}
+        >
           <span className="text-xs text-gray-500">
             {formatTime(message.createdAt)}
           </span>
 
           {/* Read receipts for current user's messages */}
-          {isCurrentUser && message.readReceipts && message.readReceipts.length > 0 && (
-            <div className="flex items-center space-x-1">
-              <svg className="w-3 h-3 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-              </svg>
-              <span className="text-xs text-blue-500">
-                Read by {message.readReceipts.length}
-              </span>
-            </div>
-          )}
+          {isCurrentUser &&
+            message.readReceipts &&
+            message.readReceipts.length > 0 && (
+              <div className="flex items-center space-x-1">
+                <svg
+                  className="w-3 h-3 text-blue-500"
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+                <span className="text-xs text-blue-500">
+                  Read by {message.readReceipts.length}
+                </span>
+              </div>
+            )}
         </div>
 
         {/* Show detailed read receipts for last message */}
-        {isCurrentUser && isLastMessage && message.readReceipts && message.readReceipts.length > 0 && (
-          <div className="mt-2 text-xs text-gray-500">
-            Read by: {message.readReceipts.map(receipt => receipt.user.name).join(', ')}
-          </div>
-        )}
+        {isCurrentUser &&
+          isLastMessage &&
+          message.readReceipts &&
+          message.readReceipts.length > 0 && (
+            <div className="mt-2 text-xs text-gray-500">
+              Read by:{' '}
+              {message.readReceipts
+                .map(receipt => receipt.user.name)
+                .join(', ')}
+            </div>
+          )}
       </div>
 
       {/* Avatar for current user */}
       {isCurrentUser && (
         <div className="flex-shrink-0 ml-3">
           <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center">
-            <span className="text-white font-medium text-xs">
-              You
-            </span>
+            <span className="text-white font-medium text-xs">You</span>
           </div>
         </div>
       )}

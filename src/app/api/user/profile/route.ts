@@ -8,13 +8,18 @@ import { formatZodError } from '@/lib/utils/validation'
 const updateProfileSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters').optional(),
   bio: z.string().max(500, 'Bio must be less than 500 characters').optional(),
-  location: z.string().max(100, 'Location must be less than 100 characters').optional(),
+  location: z
+    .string()
+    .max(100, 'Location must be less than 100 characters')
+    .optional(),
   profileImage: z.string().url('Invalid image URL').optional(),
-  privacySettings: z.object({
-    showEmail: z.boolean().optional(),
-    showLocation: z.boolean().optional(),
-    allowMessages: z.boolean().optional(),
-  }).optional(),
+  privacySettings: z
+    .object({
+      showEmail: z.boolean().optional(),
+      showLocation: z.boolean().optional(),
+      allowMessages: z.boolean().optional(),
+    })
+    .optional(),
 })
 
 export async function GET() {
@@ -22,10 +27,7 @@ export async function GET() {
     const session = await getServerSession(authOptions)
 
     if (!session?.user?.id) {
-      return NextResponse.json(
-        { error: 'Unauthorized' },
-        { status: 401 }
-      )
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
     const user = await prisma.user.findUnique({
@@ -41,18 +43,14 @@ export async function GET() {
         isEmailVerified: true,
         createdAt: true,
         updatedAt: true,
-      }
+      },
     })
 
     if (!user) {
-      return NextResponse.json(
-        { error: 'User not found' },
-        { status: 404 }
-      )
+      return NextResponse.json({ error: 'User not found' }, { status: 404 })
     }
 
     return NextResponse.json({ user })
-
   } catch (error) {
     console.error('Get profile error:', error)
     return NextResponse.json(
@@ -67,10 +65,7 @@ export async function PUT(request: NextRequest) {
     const session = await getServerSession(authOptions)
 
     if (!session?.user?.id) {
-      return NextResponse.json(
-        { error: 'Unauthorized' },
-        { status: 401 }
-      )
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
     const body = await request.json()
@@ -81,9 +76,15 @@ export async function PUT(request: NextRequest) {
       data: {
         ...(validatedData.name && { name: validatedData.name }),
         ...(validatedData.bio !== undefined && { bio: validatedData.bio }),
-        ...(validatedData.location !== undefined && { location: validatedData.location }),
-        ...(validatedData.profileImage !== undefined && { profileImage: validatedData.profileImage }),
-        ...(validatedData.privacySettings && { privacySettings: validatedData.privacySettings }),
+        ...(validatedData.location !== undefined && {
+          location: validatedData.location,
+        }),
+        ...(validatedData.profileImage !== undefined && {
+          profileImage: validatedData.profileImage,
+        }),
+        ...(validatedData.privacySettings && {
+          privacySettings: validatedData.privacySettings,
+        }),
       },
       select: {
         id: true,
@@ -95,20 +96,16 @@ export async function PUT(request: NextRequest) {
         privacySettings: true,
         isEmailVerified: true,
         updatedAt: true,
-      }
+      },
     })
 
     return NextResponse.json({
       message: 'Profile updated successfully',
-      user: updatedUser
+      user: updatedUser,
     })
-
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return NextResponse.json(
-        formatZodError(error),
-        { status: 400 }
-      )
+      return NextResponse.json(formatZodError(error), { status: 400 })
     }
 
     console.error('Update profile error:', error)

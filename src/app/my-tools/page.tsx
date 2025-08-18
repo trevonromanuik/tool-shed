@@ -9,14 +9,14 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { 
+import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { 
+import {
   Plus,
   Loader2,
   Package,
@@ -27,59 +27,13 @@ import {
   ToggleRight,
   Calendar,
   User,
-
 } from 'lucide-react'
-
-interface ToolOwner {
-  id: string
-  name: string
-  email: string
-}
-
-interface ToolCategory {
-  id: string
-  name: string
-}
-
-interface Tool {
-  id: string
-  name: string
-  description: string
-  images: string[]
-  tags: string[]
-  isAvailable: boolean
-  createdAt: string
-  updatedAt: string
-  owner: ToolOwner
-  category: ToolCategory
-  _count?: {
-    reviews: number
-    borrowedTools: number
-  }
-}
-
-interface BorrowedTool {
-  id: string
-  borrowedAt: string
-  expectedReturnAt: string
-  actualReturnAt?: string
-  status: string
-  notes?: string
-  tool: {
-    id: string
-    name: string
-    images: string[]
-  }
-  borrower: {
-    id: string
-    name: string
-  }
-}
+import type { Tool, BorrowedTool } from '@/app/types'
 
 export default function MyToolsPage() {
   const { data: session, status } = useSession()
   const router = useRouter()
-  
+
   const [myTools, setMyTools] = useState<Tool[]>([])
   const [borrowedTools, setBorrowedTools] = useState<BorrowedTool[]>([])
   const [loading, setLoading] = useState(true)
@@ -99,7 +53,9 @@ export default function MyToolsPage() {
       if (!session?.user?.id) return
 
       try {
-        const response = await fetch(`/api/tools?ownerId=${session.user.id}&limit=50`)
+        const response = await fetch(
+          `/api/tools?ownerId=${session.user.id}&limit=50`
+        )
         if (response.ok) {
           const data = await response.json()
           setMyTools(data.tools)
@@ -129,7 +85,10 @@ export default function MyToolsPage() {
     }
   }, [session?.user?.id])
 
-  const handleToggleAvailability = async (toolId: string, isAvailable: boolean) => {
+  const handleToggleAvailability = async (
+    toolId: string,
+    isAvailable: boolean
+  ) => {
     try {
       const response = await fetch(`/api/tools/${toolId}`, {
         method: 'PUT',
@@ -140,11 +99,11 @@ export default function MyToolsPage() {
       })
 
       if (response.ok) {
-        setMyTools(prev => prev.map(tool => 
-          tool.id === toolId 
-            ? { ...tool, isAvailable: !isAvailable }
-            : tool
-        ))
+        setMyTools(prev =>
+          prev.map(tool =>
+            tool.id === toolId ? { ...tool, isAvailable: !isAvailable } : tool
+          )
+        )
       }
     } catch (error) {
       console.error('Error updating tool availability:', error)
@@ -152,7 +111,11 @@ export default function MyToolsPage() {
   }
 
   const handleDeleteTool = async (toolId: string) => {
-    if (!confirm('Are you sure you want to delete this tool? This action cannot be undone.')) {
+    if (
+      !confirm(
+        'Are you sure you want to delete this tool? This action cannot be undone.'
+      )
+    ) {
       return
     }
 
@@ -188,7 +151,10 @@ export default function MyToolsPage() {
 
   const availableCount = myTools.filter(tool => tool.isAvailable).length
   const unavailableCount = myTools.filter(tool => !tool.isAvailable).length
-  const totalBorrows = myTools.reduce((sum, tool) => sum + (tool._count?.borrowedTools || 0), 0)
+  const totalBorrows = myTools.reduce(
+    (sum, tool) => sum + (tool._count?.borrowedTools || 0),
+    0
+  )
 
   if (status === 'loading' || loading) {
     return (
@@ -267,7 +233,9 @@ export default function MyToolsPage() {
               <User className="h-8 w-8 text-purple-500" />
               <div>
                 <div className="text-2xl font-bold">{totalBorrows}</div>
-                <div className="text-sm text-muted-foreground">Total Borrows</div>
+                <div className="text-sm text-muted-foreground">
+                  Total Borrows
+                </div>
               </div>
             </div>
           </CardContent>
@@ -275,10 +243,18 @@ export default function MyToolsPage() {
       </div>
 
       {/* Tabs */}
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+      <Tabs
+        value={activeTab}
+        onValueChange={setActiveTab}
+        className="space-y-6"
+      >
         <TabsList>
-          <TabsTrigger value="my-tools">My Tools ({myTools.length})</TabsTrigger>
-          <TabsTrigger value="borrowed">Borrowed ({borrowedTools.length})</TabsTrigger>
+          <TabsTrigger value="my-tools">
+            My Tools ({myTools.length})
+          </TabsTrigger>
+          <TabsTrigger value="borrowed">
+            Borrowed ({borrowedTools.length})
+          </TabsTrigger>
         </TabsList>
 
         {/* My Tools Tab */}
@@ -306,23 +282,31 @@ export default function MyToolsPage() {
 
               {/* Tools Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                {sortedTools.map((tool) => (
+                {sortedTools.map(tool => (
                   <div key={tool.id} className="relative">
                     <ToolCard
                       tool={tool}
                       showOwner={false}
                       className="h-full"
                     />
-                    
+
                     {/* Tool Actions Overlay */}
                     <div className="absolute top-2 right-2 flex space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
                       <Link href={`/tools/${tool.id}`}>
-                        <Button size="sm" variant="secondary" className="h-8 w-8 p-0">
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          className="h-8 w-8 p-0"
+                        >
                           <Eye className="h-4 w-4" />
                         </Button>
                       </Link>
                       <Link href={`/tools/${tool.id}/edit`}>
-                        <Button size="sm" variant="secondary" className="h-8 w-8 p-0">
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          className="h-8 w-8 p-0"
+                        >
                           <Edit className="h-4 w-4" />
                         </Button>
                       </Link>
@@ -330,7 +314,9 @@ export default function MyToolsPage() {
                         size="sm"
                         variant="secondary"
                         className="h-8 w-8 p-0"
-                        onClick={() => handleToggleAvailability(tool.id, tool.isAvailable)}
+                        onClick={() =>
+                          handleToggleAvailability(tool.id, tool.isAvailable)
+                        }
                       >
                         {tool.isAvailable ? (
                           <ToggleRight className="h-4 w-4 text-green-500" />
@@ -372,28 +358,46 @@ export default function MyToolsPage() {
         <TabsContent value="borrowed" className="space-y-6">
           {borrowedTools.length > 0 ? (
             <div className="space-y-4">
-              {borrowedTools.map((borrowedTool) => (
+              {borrowedTools.map(borrowedTool => (
                 <Card key={borrowedTool.id}>
                   <CardContent className="pt-6">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-4">
                         <div className="w-16 h-16 bg-muted rounded-lg" />
                         <div>
-                          <h4 className="font-semibold">{borrowedTool.tool.name}</h4>
+                          <h4 className="font-semibold">
+                            {borrowedTool.tool?.name}
+                          </h4>
                           <p className="text-sm text-muted-foreground">
                             Borrowed from {borrowedTool.borrower.name}
                           </p>
                           <div className="flex items-center space-x-4 mt-1 text-xs text-muted-foreground">
-                            <span>Borrowed: {new Date(borrowedTool.borrowedAt).toLocaleDateString()}</span>
-                            <span>Return by: {new Date(borrowedTool.expectedReturnAt).toLocaleDateString()}</span>
+                            <span>
+                              Borrowed:{' '}
+                              {new Date(
+                                borrowedTool.borrowedAt
+                              ).toLocaleDateString()}
+                            </span>
+                            <span>
+                              Return by:{' '}
+                              {new Date(
+                                borrowedTool.expectedReturnAt
+                              ).toLocaleDateString()}
+                            </span>
                           </div>
                         </div>
                       </div>
                       <div className="flex items-center space-x-2">
-                        <Badge variant={borrowedTool.status === 'BORROWED' ? 'default' : 'secondary'}>
+                        <Badge
+                          variant={
+                            borrowedTool.status === 'BORROWED'
+                              ? 'default'
+                              : 'secondary'
+                          }
+                        >
                           {borrowedTool.status}
                         </Badge>
-                        <Link href={`/tools/${borrowedTool.tool.id}`}>
+                        <Link href={`/tools/${borrowedTool.tool?.id}`}>
                           <Button size="sm" variant="outline">
                             View Tool
                           </Button>
@@ -412,9 +416,7 @@ export default function MyToolsPage() {
                 Tools you borrow from others will appear here.
               </p>
               <Link href="/browse">
-                <Button variant="outline">
-                  Browse Available Tools
-                </Button>
+                <Button variant="outline">Browse Available Tools</Button>
               </Link>
             </div>
           )}

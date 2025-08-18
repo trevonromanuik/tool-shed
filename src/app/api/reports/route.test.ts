@@ -1,12 +1,12 @@
 /**
  * @jest-environment node
  */
-import { 
-  setupTestEnvironment, 
+import {
+  setupTestEnvironment,
   getMockGetServerSession,
   createRequest,
   createMockSession,
-  expectValidationError
+  expectValidationError,
 } from '@/test/api-test-utils'
 
 // Mock ReportingService
@@ -21,7 +21,9 @@ jest.mock('@/lib/services/reporting', () => ({
 const mockGetServerSession = getMockGetServerSession()
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { ReportingService } = require('@/lib/services/reporting')
-const mockReportingService = ReportingService as jest.Mocked<typeof ReportingService>
+const mockReportingService = ReportingService as jest.Mocked<
+  typeof ReportingService
+>
 
 // Import route after mocks are set up
 import { POST, GET } from './route'
@@ -39,7 +41,8 @@ describe('/api/reports', () => {
         toolId: 'tool1',
         type: 'INAPPROPRIATE_BEHAVIOR',
         reason: 'User was rude and unprofessional',
-        description: 'The user was very rude when I asked about the tool condition.',
+        description:
+          'The user was very rude when I asked about the tool condition.',
       }
 
       const mockReport = {
@@ -50,7 +53,8 @@ describe('/api/reports', () => {
         messageId: null,
         type: 'INAPPROPRIATE_BEHAVIOR',
         reason: 'User was rude and unprofessional',
-        description: 'The user was very rude when I asked about the tool condition.',
+        description:
+          'The user was very rude when I asked about the tool condition.',
         status: 'PENDING',
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -80,7 +84,8 @@ describe('/api/reports', () => {
         messageId: undefined,
         type: 'INAPPROPRIATE_BEHAVIOR',
         reason: 'User was rude and unprofessional',
-        description: 'The user was very rude when I asked about the tool condition.',
+        description:
+          'The user was very rude when I asked about the tool condition.',
       })
     })
 
@@ -175,7 +180,9 @@ describe('/api/reports', () => {
         reason: 'Spam content',
       }
 
-      mockReportingService.createReport.mockRejectedValue(new Error('Service error'))
+      mockReportingService.createReport.mockRejectedValue(
+        new Error('Service error')
+      )
 
       const request = createRequest({
         method: 'POST',
@@ -225,11 +232,15 @@ describe('/api/reports', () => {
       const data = await response.json()
 
       expect(response.status).toBe(200)
-      expect(data).toEqual(mockReports.map((mockReport) => ({
-        ...mockReport,
-        createdAt: mockReport.createdAt.toISOString(),
-      })))
-      expect(mockReportingService.getReportsByUser).toHaveBeenCalledWith('user1')
+      expect(data).toEqual(
+        mockReports.map(mockReport => ({
+          ...mockReport,
+          createdAt: mockReport.createdAt.toISOString(),
+        }))
+      )
+      expect(mockReportingService.getReportsByUser).toHaveBeenCalledWith(
+        'user1'
+      )
     })
 
     it('should return unauthorized if no session', async () => {
@@ -246,7 +257,9 @@ describe('/api/reports', () => {
       const mockSession = createMockSession()
       mockGetServerSession.mockResolvedValue(mockSession)
 
-      mockReportingService.getReportsByUser.mockRejectedValue(new Error('Database error'))
+      mockReportingService.getReportsByUser.mockRejectedValue(
+        new Error('Database error')
+      )
 
       const response = await GET()
       const data = await response.json()

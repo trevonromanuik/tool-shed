@@ -26,8 +26,12 @@ import { POST } from './route'
 import { getServerSession } from 'next-auth'
 import { MessagingService } from '@/lib/services/messaging'
 
-const mockGetServerSession = getServerSession as jest.MockedFunction<typeof getServerSession>
-const mockMessagingService = MessagingService as jest.Mocked<typeof MessagingService>
+const mockGetServerSession = getServerSession as jest.MockedFunction<
+  typeof getServerSession
+>
+const mockMessagingService = MessagingService as jest.Mocked<
+  typeof MessagingService
+>
 
 describe('/api/conversations/[id]/messages', () => {
   beforeEach(() => {
@@ -72,13 +76,16 @@ describe('/api/conversations/[id]/messages', () => {
         metadata: { test: true },
       }
 
-      const request = new NextRequest('http://localhost:3000/api/conversations/conv1/messages', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(requestBody),
-      })
+      const request = new NextRequest(
+        'http://localhost:3000/api/conversations/conv1/messages',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(requestBody),
+        }
+      )
 
       const params = Promise.resolve({ id: 'conv1' })
       const response = await POST(request, { params })
@@ -134,13 +141,16 @@ describe('/api/conversations/[id]/messages', () => {
         content: 'Simple message',
       }
 
-      const request = new NextRequest('http://localhost:3000/api/conversations/conv1/messages', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(requestBody),
-      })
+      const request = new NextRequest(
+        'http://localhost:3000/api/conversations/conv1/messages',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(requestBody),
+        }
+      )
 
       const params = Promise.resolve({ id: 'conv1' })
       const response = await POST(request, { params })
@@ -166,10 +176,13 @@ describe('/api/conversations/[id]/messages', () => {
     it('should return 401 when not authenticated', async () => {
       mockGetServerSession.mockResolvedValue(null)
 
-      const request = new NextRequest('http://localhost:3000/api/conversations/conv1/messages', {
-        method: 'POST',
-        body: JSON.stringify({ content: 'Hello' }),
-      })
+      const request = new NextRequest(
+        'http://localhost:3000/api/conversations/conv1/messages',
+        {
+          method: 'POST',
+          body: JSON.stringify({ content: 'Hello' }),
+        }
+      )
 
       const params = Promise.resolve({ id: 'conv1' })
       const response = await POST(request, { params })
@@ -190,13 +203,16 @@ describe('/api/conversations/[id]/messages', () => {
         messageType: 'INVALID_TYPE', // Invalid: not in enum
       }
 
-      const request = new NextRequest('http://localhost:3000/api/conversations/conv1/messages', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(requestBody),
-      })
+      const request = new NextRequest(
+        'http://localhost:3000/api/conversations/conv1/messages',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(requestBody),
+        }
+      )
 
       const params = Promise.resolve({ id: 'conv1' })
       const response = await POST(request, { params })
@@ -213,19 +229,24 @@ describe('/api/conversations/[id]/messages', () => {
       }
       mockGetServerSession.mockResolvedValue(mockSession)
 
-      mockMessagingService.sendMessage.mockRejectedValue(new Error('Service error'))
+      mockMessagingService.sendMessage.mockRejectedValue(
+        new Error('Service error')
+      )
 
       const requestBody = {
         content: 'Hello there!',
       }
 
-      const request = new NextRequest('http://localhost:3000/api/conversations/conv1/messages', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(requestBody),
-      })
+      const request = new NextRequest(
+        'http://localhost:3000/api/conversations/conv1/messages',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(requestBody),
+        }
+      )
 
       const params = Promise.resolve({ id: 'conv1' })
       const response = await POST(request, { params })

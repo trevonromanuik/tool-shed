@@ -24,7 +24,9 @@ test.describe('Authentication Flow', () => {
     await expect(page.getByText('Welcome Back')).toBeVisible()
   })
 
-  test('should show validation errors on empty registration form', async ({ page }) => {
+  test('should show validation errors on empty registration form', async ({
+    page,
+  }) => {
     await page.goto('/auth/register')
 
     // Click submit without filling form
@@ -36,7 +38,9 @@ test.describe('Authentication Flow', () => {
     await expect(page.getByText('Password is required')).toBeVisible()
   })
 
-  test('should show validation errors on empty sign in form', async ({ page }) => {
+  test('should show validation errors on empty sign in form', async ({
+    page,
+  }) => {
     await page.goto('/auth/signin')
 
     // Click submit without filling form
@@ -66,7 +70,9 @@ test.describe('Authentication Flow', () => {
     await page.getByRole('button', { name: 'Create Account' }).click()
 
     // Should show password validation error
-    await expect(page.getByText('Password must be at least 8 characters')).toBeVisible()
+    await expect(
+      page.getByText('Password must be at least 8 characters')
+    ).toBeVisible()
   })
 
   test('should validate password confirmation', async ({ page }) => {
@@ -159,7 +165,9 @@ test.describe('Authentication Flow', () => {
 
     // Should show success message
     await expect(page.getByText('Check Your Email')).toBeVisible()
-    await expect(page.getByText(/If an account with that email exists/)).toBeVisible()
+    await expect(
+      page.getByText(/If an account with that email exists/)
+    ).toBeVisible()
 
     // Should have "Try Again" button
     await expect(page.getByRole('button', { name: 'Try Again' })).toBeVisible()

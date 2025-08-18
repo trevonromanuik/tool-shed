@@ -8,7 +8,7 @@ import {
   createRequest,
   createMockSession,
   createMockTool,
-  createAsyncParams
+  createAsyncParams,
 } from '@/test/api-test-utils'
 
 // Import route after mocks are set up
@@ -27,7 +27,13 @@ describe('/api/tools/[id]', () => {
         id: '1',
         description: 'A good hammer',
         images: '["image1.jpg"]',
-        owner: { id: 'user1', name: 'John', email: 'john@example.com', bio: null, location: null },
+        owner: {
+          id: 'user1',
+          name: 'John',
+          email: 'john@example.com',
+          bio: null,
+          location: null,
+        },
         category: { id: 'cat1', name: 'Tools', description: 'Hand tools' },
         reviews: [],
         borrowedTools: [],
@@ -38,7 +44,7 @@ describe('/api/tools/[id]', () => {
 
       const request = createRequest({
         method: 'GET',
-        url: 'http://localhost:3000/api/tools/1'
+        url: 'http://localhost:3000/api/tools/1',
       })
       const params = createAsyncParams({ id: '1' })
       const response = await GET(request, { params })
@@ -55,7 +61,7 @@ describe('/api/tools/[id]', () => {
 
       const request = createRequest({
         method: 'GET',
-        url: 'http://localhost:3000/api/tools/999'
+        url: 'http://localhost:3000/api/tools/999',
       })
       const params = createAsyncParams({ id: '999' })
       const response = await GET(request, { params })
@@ -70,7 +76,7 @@ describe('/api/tools/[id]', () => {
 
       const request = createRequest({
         method: 'GET',
-        url: 'http://localhost:3000/api/tools/1'
+        url: 'http://localhost:3000/api/tools/1',
       })
       const params = createAsyncParams({ id: '1' })
       const response = await GET(request, { params })
@@ -158,7 +164,11 @@ describe('/api/tools/[id]', () => {
     })
 
     it('should return 403 when user is not the owner', async () => {
-      const mockSession = createMockSession({ id: 'user2', name: 'Jane', email: 'jane@example.com' })
+      const mockSession = createMockSession({
+        id: 'user2',
+        name: 'Jane',
+        email: 'jane@example.com',
+      })
       mockGetServerSession.mockResolvedValue(mockSession)
 
       const existingTool = {
@@ -229,7 +239,11 @@ describe('/api/tools/[id]', () => {
     })
 
     it('should return 403 when user is not the owner', async () => {
-      const mockSession = createMockSession({ id: 'user2', name: 'Jane', email: 'jane@example.com' })
+      const mockSession = createMockSession({
+        id: 'user2',
+        name: 'Jane',
+        email: 'jane@example.com',
+      })
       mockGetServerSession.mockResolvedValue(mockSession)
 
       const existingTool = {

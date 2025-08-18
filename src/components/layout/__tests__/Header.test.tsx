@@ -25,7 +25,7 @@ describe('Header', () => {
 
   it('renders the Tool Shed logo and title', () => {
     render(<Header />)
-    
+
     expect(screen.getByText('Tool Shed')).toBeInTheDocument()
     expect(screen.getByText('T')).toBeInTheDocument()
   })
@@ -76,44 +76,44 @@ describe('Header', () => {
 
   it('toggles mobile menu when hamburger button is clicked', () => {
     render(<Header />)
-    
+
     const menuButton = screen.getByLabelText('Toggle menu')
-    
+
     // Mobile menu should not be visible initially
     expect(screen.queryByText('Browse Tools')).toBeInTheDocument() // Desktop version
-    
+
     // Click to open mobile menu
     fireEvent.click(menuButton)
-    
+
     // Mobile menu items should be visible
     const mobileMenuItems = screen.getAllByText('Browse Tools')
     expect(mobileMenuItems.length).toBeGreaterThan(1) // Both desktop and mobile versions
-    
+
     // Click to close mobile menu
     fireEvent.click(menuButton)
-    
+
     // Should still have desktop version
     expect(screen.getByText('Browse Tools')).toBeInTheDocument()
   })
 
   it('closes mobile menu when a link is clicked', () => {
     render(<Header />)
-    
+
     const menuButton = screen.getByLabelText('Toggle menu')
-    
+
     // Open mobile menu
     fireEvent.click(menuButton)
-    
+
     // Click on a mobile menu link
     const mobileLinks = screen.getAllByText('Browse Tools')
-    const mobileLink = mobileLinks.find(link => 
+    const mobileLink = mobileLinks.find(link =>
       link.closest('div')?.className.includes('md:hidden')
     )
-    
+
     if (mobileLink) {
       fireEvent.click(mobileLink)
     }
-    
+
     // Menu should close (this is a simplified test - in reality we'd need to check visibility)
     expect(screen.getByText('Browse Tools')).toBeInTheDocument()
   })

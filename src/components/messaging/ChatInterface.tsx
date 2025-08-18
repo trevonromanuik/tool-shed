@@ -4,47 +4,12 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import { useSession } from 'next-auth/react'
 import MessageBubble from './MessageBubble'
 import MessageInput from './MessageInput'
-import { useConversation } from '@/lib/hooks/useSocket'
+import type { Message, ChatInterfaceProps } from '@/app/types'
 
-interface ChatInterfaceProps {
-  conversationId: string
-  onBack?: () => void
-}
-
-interface Message {
-  id: string
-  content: string
-  senderId: string
-  messageType: string
-  images?: string
-  isEdited?: boolean
-  editedAt?: string
-  createdAt: string
-  metadata?: Record<string, unknown>
-  sender: {
-    id: string
-    name: string
-    profileImage?: string
-  }
-  replyTo?: {
-    id: string
-    content: string
-    sender: {
-      name: string
-    }
-  }
-  readReceipts?: Array<{
-    id: string
-    userId: string
-    readAt: string
-    user: {
-      id: string
-      name: string
-    }
-  }>
-}
-
-export default function ChatInterface({ conversationId, onBack }: ChatInterfaceProps) {
+export default function ChatInterface({
+  conversationId,
+  onBack,
+}: ChatInterfaceProps) {
   const { data: session } = useSession()
   const [messages, setMessages] = useState<Message[]>([])
   const [loading, setLoading] = useState(true)
@@ -57,16 +22,6 @@ export default function ChatInterface({ conversationId, onBack }: ChatInterfaceP
   } | null>(null)
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const messagesContainerRef = useRef<HTMLDivElement>(null)
-
-  // Use Socket.io hooks for real-time messaging
-  const {
-    messages: socketMessages,
-    typingUsers,
-    sendMessage,
-    startTyping,
-    stopTyping,
-    isConnected,
-  } = useConversation(conversationId)
 
   const fetchMessages = useCallback(async () => {
     try {
@@ -91,7 +46,9 @@ export default function ChatInterface({ conversationId, onBack }: ChatInterfaceP
       const response = await fetch(`/api/conversations?limit=1`)
       if (response.ok) {
         const conversations = await response.json()
-        const conversation = conversations.find((c: { id: string }) => c.id === conversationId)
+        const conversation = conversations.find(
+          (c: { id: string }) => c.id === conversationId
+        )
         setConversationInfo(conversation)
       }
     } catch (err) {
@@ -120,26 +77,6 @@ export default function ChatInterface({ conversationId, onBack }: ChatInterfaceP
     }
   }, [conversationId, fetchMessages, fetchConversationInfo])
 
-  // Merge socket messages with fetched messages
-  useEffect(() => {
-    if (socketMessages.length > 0) {
-      setMessages(prev => {
-        const existingIds = new Set(prev.map(m => m.id))
-        const newMessages = socketMessages
-          .filter(m => !existingIds.has(m.id))
-          .map(m => ({
-            ...m,
-            sender: {
-              id: m.senderId,
-              name: m.senderName,
-              profileImage: undefined,
-            },
-          }))
-        return [...prev, ...newMessages]
-      })
-    }
-  }, [socketMessages])
-
   // Auto-scroll to bottom when new messages arrive
   useEffect(() => {
     scrollToBottom()
@@ -160,16 +97,9 @@ export default function ChatInterface({ conversationId, onBack }: ChatInterfaceP
     if (!session?.user?.id) return
 
     try {
-      // Send via Socket.io for real-time delivery
-      sendMessage(content, 'TEXT', images)
-
-      // Also send via API for persistence (Socket.io handler will save it)
-      // The socket handler in our setup already saves messages to the database
-    } catch (err) {
-      console.error('Failed to send message:', err)
-      // Fallback to API if socket fails
-      try {
-        await fetch(`/api/conversations/${conversationId}/messages`, {
+      const response = await fetch(
+        `/api/conversations/${conversationId}/messages`,
+        {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -179,14 +109,27 @@ export default function ChatInterface({ conversationId, onBack }: ChatInterfaceP
             messageType: 'TEXT',
             images,
           }),
-        })
-      } catch (apiErr) {
-        console.error('Failed to send message via API:', apiErr)
+        }
+      )
+
+      if (!response.ok) {
+        throw new Error('Failed to send message')
       }
+
+      const newMessage = await response.json()
+
+      // Add the new message to the local state immediately
+      setMessages(prev => [...prev, newMessage])
+    } catch (err) {
+      console.error('Failed to send message:', err)
     }
   }
 
-  const handleResponse = async (messageId: string, response: 'approve' | 'decline', message?: string) => {
+  const handleResponse = async (
+    messageId: string,
+    response: 'approve' | 'decline',
+    message?: string
+  ) => {
     try {
       const res = await fetch(`/api/messages/${messageId}/respond`, {
         method: 'POST',
@@ -213,7 +156,7 @@ export default function ChatInterface({ conversationId, onBack }: ChatInterfaceP
 
   const getConversationTitle = () => {
     if (!conversationInfo) return 'Loading...'
-    
+
     if (conversationInfo.title) {
       return conversationInfo.title
     }
@@ -223,9 +166,9 @@ export default function ChatInterface({ conversationId, onBack }: ChatInterfaceP
     }
 
     const otherParticipants = conversationInfo.participants?.filter(
-      (p) => p.userId !== session?.user?.id
+      p => p.userId !== session?.user?.id
     )
-    
+
     if (otherParticipants?.length === 1) {
       return otherParticipants[0].user.name
     } else if (otherParticipants && otherParticipants.length > 1) {
@@ -233,17 +176,6 @@ export default function ChatInterface({ conversationId, onBack }: ChatInterfaceP
     }
 
     return 'Conversation'
-  }
-
-  const getTypingIndicator = () => {
-    const typingUsersList = Array.from(typingUsers)
-    if (typingUsersList.length === 0) return null
-
-    if (typingUsersList.length === 1) {
-      return 'Someone is typing...'
-    } else {
-      return `${typingUsersList.length} people are typing...`
-    }
   }
 
   if (loading) {
@@ -272,8 +204,18 @@ export default function ChatInterface({ conversationId, onBack }: ChatInterfaceP
               onClick={onBack}
               className="p-1 text-gray-400 hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 rounded-md lg:hidden"
             >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+              <svg
+                className="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M15 19l-7-7 7-7"
+                />
               </svg>
             </button>
           )}
@@ -281,25 +223,31 @@ export default function ChatInterface({ conversationId, onBack }: ChatInterfaceP
             <h2 className="text-lg font-semibold text-gray-900">
               {getConversationTitle()}
             </h2>
-            <div className="flex items-center space-x-2 text-sm text-gray-500">
-              <span className={`inline-block w-2 h-2 rounded-full ${isConnected ? 'bg-green-500' : 'bg-red-500'}`} />
-              <span>{isConnected ? 'Connected' : 'Disconnected'}</span>
-            </div>
           </div>
         </div>
 
         {/* Conversation actions */}
         <div className="flex items-center space-x-2">
           <button className="p-2 text-gray-400 hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 rounded-md">
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" />
+            <svg
+              className="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"
+              />
             </svg>
           </button>
         </div>
       </div>
 
       {/* Messages */}
-      <div 
+      <div
         ref={messagesContainerRef}
         className="flex-1 overflow-y-auto p-4 space-y-4"
       >
@@ -320,34 +268,13 @@ export default function ChatInterface({ conversationId, onBack }: ChatInterfaceP
           ))
         )}
 
-        {/* Typing indicator */}
-        {getTypingIndicator() && (
-          <div className="flex justify-start">
-            <div className="bg-gray-200 rounded-lg px-4 py-2">
-              <div className="flex items-center space-x-1">
-                <div className="flex space-x-1">
-                  <div className="w-2 h-2 bg-gray-500 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                  <div className="w-2 h-2 bg-gray-500 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                  <div className="w-2 h-2 bg-gray-500 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
-                </div>
-                <span className="text-sm text-gray-600 ml-2">
-                  {getTypingIndicator()}
-                </span>
-              </div>
-            </div>
-          </div>
-        )}
-
         <div ref={messagesEndRef} />
       </div>
 
       {/* Message Input */}
       <MessageInput
         onSendMessage={handleSendMessage}
-        onTypingStart={startTyping}
-        onTypingStop={stopTyping}
-        disabled={!isConnected}
-        placeholder={isConnected ? 'Type a message...' : 'Connecting...'}
+        placeholder="Type a message..."
       />
     </div>
   )

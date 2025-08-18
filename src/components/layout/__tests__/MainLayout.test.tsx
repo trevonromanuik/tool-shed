@@ -29,14 +29,14 @@ describe('MainLayout', () => {
         <div data-testid="test-content">Test Content</div>
       </MainLayout>
     )
-    
+
     // Check that header is rendered (by looking for Tool Shed branding)
     expect(screen.getAllByText('Tool Shed')).toHaveLength(2) // Header and Footer
-    
+
     // Check that main content is rendered
     expect(screen.getByTestId('test-content')).toBeInTheDocument()
     expect(screen.getByText('Test Content')).toBeInTheDocument()
-    
+
     // Check that footer is rendered (by looking for copyright)
     expect(screen.getByText(/© 2024 Tool Shed/)).toBeInTheDocument()
   })
@@ -47,7 +47,7 @@ describe('MainLayout', () => {
         <div>Content</div>
       </MainLayout>
     )
-    
+
     // Check that the layout has the correct structure
     const layoutContainer = screen.getByText('Content').closest('div')
     expect(layoutContainer?.parentElement?.tagName).toBe('MAIN')
@@ -59,7 +59,7 @@ describe('MainLayout', () => {
         <div>Content</div>
       </MainLayout>
     )
-    
+
     // Check that the root div has the correct classes
     const rootDiv = container.firstChild as HTMLElement
     expect(rootDiv).toHaveClass('min-h-screen', 'flex', 'flex-col')

@@ -33,7 +33,9 @@ export class ReportingService {
   }: CreateReportParams) {
     // Validate that at least one target is specified
     if (!reportedId && !toolId && !messageId) {
-      throw new Error('Must specify at least one target (user, tool, or message) to report')
+      throw new Error(
+        'Must specify at least one target (user, tool, or message) to report'
+      )
     }
 
     // Check if user is trying to report themselves
@@ -307,10 +309,13 @@ export class ReportingService {
       pending: pendingReports,
       resolved: resolvedReports,
       dismissed: dismissedReports,
-      byType: reportsByType.reduce((acc, item) => {
-        acc[item.type] = item._count.id
-        return acc
-      }, {} as Record<ReportType, number>),
+      byType: reportsByType.reduce(
+        (acc, item) => {
+          acc[item.type] = item._count.id
+          return acc
+        },
+        {} as Record<ReportType, number>
+      ),
     }
   }
 

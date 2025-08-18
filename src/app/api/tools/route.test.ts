@@ -8,12 +8,12 @@ import {
   createRequest,
   createMockSession,
   createMockTool,
-  expectValidationError
+  expectValidationError,
 } from '@/test/api-test-utils'
 
 // Get typed mocks
-const mockGetServerSession = getMockGetServerSession();
-const mockPrisma = getMockPrisma();
+const mockGetServerSession = getMockGetServerSession()
+const mockPrisma = getMockPrisma()
 
 // Import route after mocks are set up
 import { GET, POST } from '../tools/route'
@@ -37,7 +37,7 @@ describe('/api/tools', () => {
 
       const request = createRequest({
         method: 'GET',
-        url: 'http://localhost:3000/api/tools'
+        url: 'http://localhost:3000/api/tools',
       })
       const response = await GET(request)
       const data = await response.json()
@@ -62,7 +62,7 @@ describe('/api/tools', () => {
 
       const request = createRequest({
         method: 'GET',
-        url: 'http://localhost:3000/api/tools?search=hammer'
+        url: 'http://localhost:3000/api/tools?search=hammer',
       })
       const response = await GET(request)
 
@@ -85,7 +85,7 @@ describe('/api/tools', () => {
 
       const request = createRequest({
         method: 'GET',
-        url: 'http://localhost:3000/api/tools?categoryId=cat1'
+        url: 'http://localhost:3000/api/tools?categoryId=cat1',
       })
       const response = await GET(request)
 
@@ -104,7 +104,7 @@ describe('/api/tools', () => {
 
       const request = createRequest({
         method: 'GET',
-        url: 'http://localhost:3000/api/tools'
+        url: 'http://localhost:3000/api/tools',
       })
       const response = await GET(request)
       const data = await response.json()
@@ -142,8 +142,6 @@ describe('/api/tools', () => {
 
       const response = await POST(request)
       const data = await response.json()
-
-
 
       expect(response.status).toBe(201)
       expect(data.tool.name).toBe('Hammer')

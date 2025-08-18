@@ -212,10 +212,11 @@ describe('BlockingService', () => {
 
       mockPrisma.blockedUser.findMany.mockResolvedValue(mockBlocks)
 
-      const result = await BlockingService.filterBlockedUsers(
-        'user-1',
-        ['user-2', 'user-3', 'user-4']
-      )
+      const result = await BlockingService.filterBlockedUsers('user-1', [
+        'user-2',
+        'user-3',
+        'user-4',
+      ])
 
       expect(result).toEqual(['user-4'])
     })

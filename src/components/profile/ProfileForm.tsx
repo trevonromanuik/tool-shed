@@ -30,7 +30,7 @@ export default function ProfileForm({ initialData }: ProfileFormProps) {
       showEmail: false,
       showLocation: true,
       allowMessages: true,
-    }
+    },
   })
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [isLoading, setIsLoading] = useState(false)
@@ -44,12 +44,14 @@ export default function ProfileForm({ initialData }: ProfileFormProps) {
         privacySettings: {
           ...prev.privacySettings,
           ...initialData.privacySettings,
-        }
+        },
       }))
     }
   }, [initialData])
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
     const { name, value, type } = e.target
     const checked = (e.target as HTMLInputElement).checked
 
@@ -59,13 +61,13 @@ export default function ProfileForm({ initialData }: ProfileFormProps) {
         ...prev,
         privacySettings: {
           ...prev.privacySettings,
-          [privacyKey]: type === 'checkbox' ? checked : value
-        }
+          [privacyKey]: type === 'checkbox' ? checked : value,
+        },
       }))
     } else {
       setFormData(prev => ({
         ...prev,
-        [name]: value
+        [name]: value,
       }))
     }
 
@@ -73,7 +75,7 @@ export default function ProfileForm({ initialData }: ProfileFormProps) {
     if (errors[name]) {
       setErrors(prev => ({ ...prev, [name]: '' }))
     }
-    
+
     // Clear saved state when user makes changes
     if (isSaved) {
       setIsSaved(false)
@@ -103,7 +105,7 @@ export default function ProfileForm({ initialData }: ProfileFormProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    
+
     if (!validateForm()) {
       return
     }
@@ -143,7 +145,7 @@ export default function ProfileForm({ initialData }: ProfileFormProps) {
 
       // Update successful
       setIsSaved(true)
-      
+
       // Update the session with new user data
       await update({
         ...session,
@@ -151,12 +153,11 @@ export default function ProfileForm({ initialData }: ProfileFormProps) {
           ...session?.user,
           name: data.user.name,
           image: data.user.profileImage,
-        }
+        },
       })
 
       // Clear saved state after 3 seconds
       setTimeout(() => setIsSaved(false), 3000)
-
     } catch (error) {
       console.error('Profile update error:', error)
       setErrors({ general: 'Network error. Please try again.' })
@@ -169,7 +170,9 @@ export default function ProfileForm({ initialData }: ProfileFormProps) {
     <div className="max-w-2xl mx-auto">
       <div className="bg-card border border-border rounded-lg p-6 shadow-sm">
         <div className="mb-6">
-          <h1 className="text-2xl font-bold text-foreground">Profile Settings</h1>
+          <h1 className="text-2xl font-bold text-foreground">
+            Profile Settings
+          </h1>
           <p className="text-muted-foreground mt-2">
             Manage your profile information and privacy settings
           </p>
@@ -190,11 +193,16 @@ export default function ProfileForm({ initialData }: ProfileFormProps) {
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Basic Information */}
           <div>
-            <h2 className="text-lg font-semibold text-foreground mb-4">Basic Information</h2>
-            
+            <h2 className="text-lg font-semibold text-foreground mb-4">
+              Basic Information
+            </h2>
+
             <div className="space-y-4">
               <div>
-                <label htmlFor="name" className="block text-sm font-medium text-foreground mb-1">
+                <label
+                  htmlFor="name"
+                  className="block text-sm font-medium text-foreground mb-1"
+                >
                   Full Name *
                 </label>
                 <input
@@ -209,11 +217,16 @@ export default function ProfileForm({ initialData }: ProfileFormProps) {
                   placeholder="Enter your full name"
                   disabled={isLoading}
                 />
-                {errors.name && <p className="text-error text-sm mt-1">{errors.name}</p>}
+                {errors.name && (
+                  <p className="text-error text-sm mt-1">{errors.name}</p>
+                )}
               </div>
 
               <div>
-                <label htmlFor="location" className="block text-sm font-medium text-foreground mb-1">
+                <label
+                  htmlFor="location"
+                  className="block text-sm font-medium text-foreground mb-1"
+                >
                   Location
                 </label>
                 <input
@@ -228,11 +241,16 @@ export default function ProfileForm({ initialData }: ProfileFormProps) {
                   placeholder="City, State or general area"
                   disabled={isLoading}
                 />
-                {errors.location && <p className="text-error text-sm mt-1">{errors.location}</p>}
+                {errors.location && (
+                  <p className="text-error text-sm mt-1">{errors.location}</p>
+                )}
               </div>
 
               <div>
-                <label htmlFor="bio" className="block text-sm font-medium text-foreground mb-1">
+                <label
+                  htmlFor="bio"
+                  className="block text-sm font-medium text-foreground mb-1"
+                >
                   Bio
                 </label>
                 <textarea
@@ -250,11 +268,16 @@ export default function ProfileForm({ initialData }: ProfileFormProps) {
                 <p className="text-xs text-muted-foreground mt-1">
                   {formData.bio.length}/500 characters
                 </p>
-                {errors.bio && <p className="text-error text-sm mt-1">{errors.bio}</p>}
+                {errors.bio && (
+                  <p className="text-error text-sm mt-1">{errors.bio}</p>
+                )}
               </div>
 
               <div>
-                <label htmlFor="profileImage" className="block text-sm font-medium text-foreground mb-1">
+                <label
+                  htmlFor="profileImage"
+                  className="block text-sm font-medium text-foreground mb-1"
+                >
                   Profile Image URL
                 </label>
                 <input
@@ -276,8 +299,10 @@ export default function ProfileForm({ initialData }: ProfileFormProps) {
 
           {/* Privacy Settings */}
           <div>
-            <h2 className="text-lg font-semibold text-foreground mb-4">Privacy Settings</h2>
-            
+            <h2 className="text-lg font-semibold text-foreground mb-4">
+              Privacy Settings
+            </h2>
+
             <div className="space-y-4">
               <label className="flex items-center">
                 <input
@@ -289,8 +314,12 @@ export default function ProfileForm({ initialData }: ProfileFormProps) {
                   disabled={isLoading}
                 />
                 <span className="ml-3">
-                  <span className="text-sm font-medium text-foreground">Show email address</span>
-                  <p className="text-xs text-muted-foreground">Allow other users to see your email address</p>
+                  <span className="text-sm font-medium text-foreground">
+                    Show email address
+                  </span>
+                  <p className="text-xs text-muted-foreground">
+                    Allow other users to see your email address
+                  </p>
                 </span>
               </label>
 
@@ -304,8 +333,12 @@ export default function ProfileForm({ initialData }: ProfileFormProps) {
                   disabled={isLoading}
                 />
                 <span className="ml-3">
-                  <span className="text-sm font-medium text-foreground">Show location</span>
-                  <p className="text-xs text-muted-foreground">Display your location to help others find nearby tools</p>
+                  <span className="text-sm font-medium text-foreground">
+                    Show location
+                  </span>
+                  <p className="text-xs text-muted-foreground">
+                    Display your location to help others find nearby tools
+                  </p>
                 </span>
               </label>
 
@@ -319,8 +352,12 @@ export default function ProfileForm({ initialData }: ProfileFormProps) {
                   disabled={isLoading}
                 />
                 <span className="ml-3">
-                  <span className="text-sm font-medium text-foreground">Allow messages</span>
-                  <p className="text-xs text-muted-foreground">Let other users send you messages about tools</p>
+                  <span className="text-sm font-medium text-foreground">
+                    Allow messages
+                  </span>
+                  <p className="text-xs text-muted-foreground">
+                    Let other users send you messages about tools
+                  </p>
                 </span>
               </label>
             </div>

@@ -18,7 +18,7 @@ const resetPasswordSchema = z.object({
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    
+
     // Check if this is a password reset request or actual reset
     if (body.token) {
       // This is a password reset (with token)
@@ -26,7 +26,7 @@ export async function POST(request: NextRequest) {
 
       // Find and validate reset token
       const resetToken = await prisma.verificationToken.findUnique({
-        where: { token: validatedData.token }
+        where: { token: validatedData.token },
       })
 
       if (!resetToken) {
@@ -39,9 +39,9 @@ export async function POST(request: NextRequest) {
       if (resetToken.expires < new Date()) {
         // Delete expired token
         await prisma.verificationToken.delete({
-          where: { token: validatedData.token }
+          where: { token: validatedData.token },
         })
-        
+
         return NextResponse.json(
           { error: 'Reset token has expired' },
           { status: 400 }
@@ -57,14 +57,11 @@ export async function POST(request: NextRequest) {
 
       // Find user
       const user = await prisma.user.findUnique({
-        where: { email: validatedData.email }
+        where: { email: validatedData.email },
       })
 
       if (!user) {
-        return NextResponse.json(
-          { error: 'User not found' },
-          { status: 404 }
-        )
+        return NextResponse.json({ error: 'User not found' }, { status: 404 })
       }
 
       // Hash new password
@@ -73,31 +70,31 @@ export async function POST(request: NextRequest) {
       // Update user password
       await prisma.user.update({
         where: { email: validatedData.email },
-        data: { hashedPassword }
+        data: { hashedPassword },
       })
 
       // Delete used token
       await prisma.verificationToken.delete({
-        where: { token: validatedData.token }
+        where: { token: validatedData.token },
       })
 
       return NextResponse.json({
-        message: 'Password reset successfully'
+        message: 'Password reset successfully',
       })
-
     } else {
       // This is a password reset request (send email)
       const validatedData = requestResetSchema.parse(body)
 
       // Find user
       const user = await prisma.user.findUnique({
-        where: { email: validatedData.email }
+        where: { email: validatedData.email },
       })
 
       if (!user) {
         // Don't reveal if user exists or not for security
         return NextResponse.json({
-          message: 'If an account with that email exists, a password reset link has been sent.'
+          message:
+            'If an account with that email exists, a password reset link has been sent.',
         })
       }
 
@@ -107,7 +104,7 @@ export async function POST(request: NextRequest) {
 
       // Delete any existing reset tokens for this email
       await prisma.verificationToken.deleteMany({
-        where: { identifier: validatedData.email }
+        where: { identifier: validatedData.email },
       })
 
       // Store reset token
@@ -116,7 +113,7 @@ export async function POST(request: NextRequest) {
           identifier: validatedData.email,
           token,
           expires,
-        }
+        },
       })
 
       // TODO: Send password reset email
@@ -125,18 +122,15 @@ export async function POST(request: NextRequest) {
       console.log('Password reset URL:', resetUrl)
 
       return NextResponse.json({
-        message: 'If an account with that email exists, a password reset link has been sent.',
+        message:
+          'If an account with that email exists, a password reset link has been sent.',
         // In development, return the URL for testing
-        ...(process.env.NODE_ENV === 'development' && { resetUrl })
+        ...(process.env.NODE_ENV === 'development' && { resetUrl }),
       })
     }
-
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return NextResponse.json(
-        formatZodError(error),
-        { status: 400 }
-      )
+      return NextResponse.json(formatZodError(error), { status: 400 })
     }
 
     console.error('Password reset error:', error)

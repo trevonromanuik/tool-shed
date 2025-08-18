@@ -20,26 +20,28 @@ export default function Header() {
               <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
                 <span className="text-white font-bold text-lg">T</span>
               </div>
-              <span className="text-xl font-bold text-foreground">Tool Shed</span>
+              <span className="text-xl font-bold text-foreground">
+                Tool Shed
+              </span>
             </Link>
           </div>
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center space-x-8">
-            <Link 
-              href="/browse" 
+            <Link
+              href="/browse"
               className="text-muted-foreground hover:text-foreground transition-colors"
             >
               Browse Tools
             </Link>
-            <Link 
-              href="/categories" 
+            <Link
+              href="/categories"
               className="text-muted-foreground hover:text-foreground transition-colors"
             >
               Categories
             </Link>
-            <Link 
-              href="/requests" 
+            <Link
+              href="/requests"
               className="text-muted-foreground hover:text-foreground transition-colors"
             >
               Tool Requests
@@ -62,7 +64,7 @@ export default function Header() {
             ) : session ? (
               <>
                 <Link
-                  href="/add-tool"
+                  href="/tools/add"
                   className="bg-primary text-primary-foreground px-4 py-2 rounded-md hover:bg-primary/90 transition-colors"
                 >
                   Add Tool
@@ -223,7 +225,7 @@ export default function Header() {
                 {session ? (
                   <div className="flex items-center space-x-4">
                     <Link
-                      href="/add-tool"
+                      href="/tools/add"
                       className="bg-primary text-primary-foreground px-4 py-2 rounded-md hover:bg-primary/90 transition-colors inline-block"
                       onClick={() => setIsMenuOpen(false)}
                     >

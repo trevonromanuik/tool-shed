@@ -267,7 +267,10 @@ export class ReviewService {
   /**
    * Check if a user can review a tool
    */
-  static async canUserReviewTool(toolId: string, userId: string): Promise<{
+  static async canUserReviewTool(
+    toolId: string,
+    userId: string
+  ): Promise<{
     canReview: boolean
     reason?: string
   }> {
@@ -296,7 +299,10 @@ export class ReviewService {
     })
 
     if (!borrowedTool) {
-      return { canReview: false, reason: 'You can only review tools you have borrowed' }
+      return {
+        canReview: false,
+        reason: 'You can only review tools you have borrowed',
+      }
     }
 
     // Check if user has already reviewed

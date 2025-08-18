@@ -98,4 +98,4 @@ if (typeof window !== 'undefined') {
 }
 
 // Mock console.error to avoid polluting test output
-jest.spyOn(console, 'error').mockImplementation(() => {});
+jest.spyOn(console, 'error').mockImplementation(() => {})

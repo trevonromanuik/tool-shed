@@ -69,19 +69,22 @@ export class MessagingService {
         },
       })
 
-      if (existingConversation && existingConversation.participants.length === uniqueParticipantIds.length) {
+      if (
+        existingConversation &&
+        existingConversation.participants.length === uniqueParticipantIds.length
+      ) {
         return existingConversation
       }
     }
 
-    return await prisma.$transaction(async (tx) => {
+    return await prisma.$transaction(async tx => {
       // Create the conversation
       const conversation = await tx.conversation.create({
         data: {
           toolId,
           title,
           participants: {
-            create: uniqueParticipantIds.map((userId) => ({
+            create: uniqueParticipantIds.map(userId => ({
               userId,
             })),
           },
@@ -150,7 +153,7 @@ export class MessagingService {
       throw new Error('User is not a participant in this conversation')
     }
 
-    return await prisma.$transaction(async (tx) => {
+    return await prisma.$transaction(async tx => {
       // Create the message
       const message = await tx.message.create({
         data: {
@@ -187,7 +190,7 @@ export class MessagingService {
       // Update conversation timestamp
       await tx.conversation.update({
         where: { id: conversationId },
-        data: { 
+        data: {
           updatedAt: new Date(),
           lastMessageId: message.id,
         },
@@ -358,7 +361,11 @@ export class MessagingService {
   /**
    * Mark messages as read
    */
-  static async markMessagesAsRead(conversationId: string, userId: string, messageIds?: string[]) {
+  static async markMessagesAsRead(
+    conversationId: string,
+    userId: string,
+    messageIds?: string[]
+  ) {
     const participant = await prisma.conversationParticipant.findFirst({
       where: {
         conversationId,
@@ -371,7 +378,7 @@ export class MessagingService {
       throw new Error('User is not a participant in this conversation')
     }
 
-    return await prisma.$transaction(async (tx) => {
+    return await prisma.$transaction(async tx => {
       // Update participant's last read timestamp
       await tx.conversationParticipant.update({
         where: {
@@ -385,7 +392,7 @@ export class MessagingService {
       // Create read receipts for specific messages if provided
       if (messageIds && messageIds.length > 0) {
         await tx.messageReadReceipt.createMany({
-          data: messageIds.map((messageId) => ({
+          data: messageIds.map(messageId => ({
             messageId,
             userId,
           })),
@@ -398,7 +405,11 @@ export class MessagingService {
   /**
    * Archive/unarchive a conversation
    */
-  static async archiveConversation(conversationId: string, userId: string, archive = true) {
+  static async archiveConversation(
+    conversationId: string,
+    userId: string,
+    archive = true
+  ) {
     // Verify user is a participant
     const participant = await prisma.conversationParticipant.findFirst({
       where: {

@@ -10,74 +10,30 @@ import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import BorrowRequestModal from '@/components/messaging/BorrowRequestModal'
+import type { Tool } from '@/app/types'
 
-import { 
+import {
   ArrowLeft,
   Calendar,
   MapPin,
-
-  Heart,
-  Share2,
   MessageCircle,
   Edit,
   Trash2,
   AlertTriangle,
   CheckCircle,
   XCircle,
-  Loader2
+  Loader2,
 } from 'lucide-react'
-
-interface ToolOwner {
-  id: string
-  name: string
-  email: string
-  bio?: string
-  location?: string
-  createdAt: string
-}
-
-interface ToolCategory {
-  id: string
-  name: string
-  description: string
-}
-
-interface BorrowedTool {
-  id: string
-  borrower: {
-    id: string
-    name: string
-  }
-}
-
-interface Tool {
-  id: string
-  name: string
-  description: string
-  images: string[]
-  tags: string[]
-  isAvailable: boolean
-  createdAt: string
-  updatedAt: string
-  owner: ToolOwner
-  category: ToolCategory
-  borrowedTools: BorrowedTool[]
-  _count: {
-    reviews: number
-    borrowedTools: number
-  }
-}
 
 export default function ToolDetailPage() {
   const params = useParams()
   const router = useRouter()
   const { data: session } = useSession()
-  
+
   const [tool, setTool] = useState<Tool | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [currentImageIndex, setCurrentImageIndex] = useState(0)
-  const [isLiked, setIsLiked] = useState(false)
   const [showBorrowModal, setShowBorrowModal] = useState(false)
 
   const toolId = params?.id as string
@@ -107,31 +63,11 @@ export default function ToolDetailPage() {
     }
   }, [toolId])
 
-  const handleShare = async () => {
-    if (navigator.share && tool) {
-      try {
-        await navigator.share({
-          title: tool.name,
-          text: tool.description,
-          url: window.location.href
-        })
-      } catch {
-        // Fallback to copying to clipboard
-        navigator.clipboard.writeText(window.location.href)
-      }
-    } else {
-      navigator.clipboard.writeText(window.location.href)
-    }
-  }
-
-  const handleLike = () => {
-    setIsLiked(!isLiked)
-    // TODO: Implement like functionality with API
-  }
-
   const handleBorrow = () => {
     if (!session) {
-      router.push('/auth/signin?callbackUrl=' + encodeURIComponent(window.location.href))
+      router.push(
+        '/auth/signin?callbackUrl=' + encodeURIComponent(window.location.href)
+      )
       return
     }
     setShowBorrowModal(true)
@@ -139,7 +75,9 @@ export default function ToolDetailPage() {
 
   const handleContact = () => {
     if (!session) {
-      router.push('/auth/signin?callbackUrl=' + encodeURIComponent(window.location.href))
+      router.push(
+        '/auth/signin?callbackUrl=' + encodeURIComponent(window.location.href)
+      )
       return
     }
     // TODO: Implement messaging functionality
@@ -177,17 +115,17 @@ export default function ToolDetailPage() {
     )
   }
 
-  const ownerInitials = tool.owner.name.split(' ').map(n => n[0]).join('').toUpperCase()
+  const ownerInitials = tool.owner.name
+    .split(' ')
+    .map(n => n[0])
+    .join('')
+    .toUpperCase()
   const primaryImage = tool.images?.[0] || '/images/tool-placeholder.jpg'
 
   return (
     <div className="container mx-auto px-4 py-8">
       {/* Back Button */}
-      <Button 
-        variant="ghost" 
-        className="mb-6"
-        onClick={() => router.back()}
-      >
+      <Button variant="ghost" className="mb-6" onClick={() => router.back()}>
         <ArrowLeft className="h-4 w-4 mr-2" />
         Back to Browse
       </Button>
@@ -203,11 +141,11 @@ export default function ToolDetailPage() {
               className="object-cover"
               priority
             />
-            
+
             {/* Status Badge */}
             <div className="absolute top-4 left-4">
-              <Badge 
-                variant={tool.isAvailable ? "default" : "destructive"}
+              <Badge
+                variant={tool.isAvailable ? 'default' : 'destructive'}
                 className="flex items-center space-x-1"
               >
                 {tool.isAvailable ? (
@@ -218,24 +156,6 @@ export default function ToolDetailPage() {
                 <span>{tool.isAvailable ? 'Available' : 'Unavailable'}</span>
               </Badge>
             </div>
-
-            {/* Action Buttons */}
-            <div className="absolute top-4 right-4 flex space-x-2">
-              <Button
-                size="sm"
-                variant="secondary"
-                onClick={handleLike}
-              >
-                <Heart className={`h-4 w-4 ${isLiked ? 'fill-red-500 text-red-500' : ''}`} />
-              </Button>
-              <Button
-                size="sm"
-                variant="secondary"
-                onClick={handleShare}
-              >
-                <Share2 className="h-4 w-4" />
-              </Button>
-            </div>
           </div>
 
           {/* Thumbnail Gallery */}
@@ -245,7 +165,9 @@ export default function ToolDetailPage() {
                 <button
                   key={index}
                   className={`relative w-20 h-20 rounded-lg overflow-hidden flex-shrink-0 border-2 ${
-                    index === currentImageIndex ? 'border-primary' : 'border-transparent'
+                    index === currentImageIndex
+                      ? 'border-primary'
+                      : 'border-transparent'
                   }`}
                   onClick={() => setCurrentImageIndex(index)}
                 >
@@ -282,7 +204,7 @@ export default function ToolDetailPage() {
                 </div>
               )}
             </div>
-            
+
             <Badge variant="outline" className="mb-4">
               {tool.category.name}
             </Badge>
@@ -309,17 +231,16 @@ export default function ToolDetailPage() {
           {/* Action Buttons */}
           {!isOwner && (
             <div className="flex space-x-3">
-              <Button 
+              <Button
                 className="flex-1"
                 onClick={handleBorrow}
                 disabled={!tool.isAvailable}
               >
-                {tool.isAvailable ? 'Request to Borrow' : 'Currently Unavailable'}
+                {tool.isAvailable
+                  ? 'Request to Borrow'
+                  : 'Currently Unavailable'}
               </Button>
-              <Button 
-                variant="outline"
-                onClick={handleContact}
-              >
+              <Button variant="outline" onClick={handleContact}>
                 <MessageCircle className="h-4 w-4 mr-2" />
                 Contact Owner
               </Button>
@@ -352,7 +273,10 @@ export default function ToolDetailPage() {
                     )}
                     <div className="flex items-center space-x-1">
                       <Calendar className="h-3 w-3" />
-                      <span>Member since {new Date(tool.owner.createdAt).getFullYear()}</span>
+                      <span>
+                        Member since{' '}
+                        {new Date(tool.owner.createdAt).getFullYear()}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -365,11 +289,17 @@ export default function ToolDetailPage() {
             <CardContent className="pt-6">
               <div className="grid grid-cols-2 gap-4 text-center">
                 <div>
-                  <div className="text-2xl font-bold">{tool._count.borrowedTools}</div>
-                  <div className="text-sm text-muted-foreground">Times Borrowed</div>
+                  <div className="text-2xl font-bold">
+                    {tool._count?.borrowedTools || 0}
+                  </div>
+                  <div className="text-sm text-muted-foreground">
+                    Times Borrowed
+                  </div>
                 </div>
                 <div>
-                  <div className="text-2xl font-bold">{tool._count.reviews}</div>
+                  <div className="text-2xl font-bold">
+                    {tool._count?.reviews || 0}
+                  </div>
                   <div className="text-sm text-muted-foreground">Reviews</div>
                 </div>
               </div>

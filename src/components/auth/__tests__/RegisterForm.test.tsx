@@ -37,7 +37,9 @@ describe('RegisterForm', () => {
     expect(screen.getByLabelText(/confirm password/i)).toBeInTheDocument()
     expect(screen.getByLabelText(/location/i)).toBeInTheDocument()
     expect(screen.getByLabelText(/bio/i)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /create account/i })).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: /create account/i })
+    ).toBeInTheDocument()
   })
 
   it('validates required fields on form submission', async () => {
@@ -50,7 +52,9 @@ describe('RegisterForm', () => {
       expect(screen.getByText('Name is required')).toBeInTheDocument()
       expect(screen.getByText('Email is required')).toBeInTheDocument()
       expect(screen.getByText('Password is required')).toBeInTheDocument()
-      expect(screen.getByText('Please confirm your password')).toBeInTheDocument()
+      expect(
+        screen.getByText('Please confirm your password')
+      ).toBeInTheDocument()
     })
   })
 
@@ -58,33 +62,53 @@ describe('RegisterForm', () => {
     render(<RegisterForm />)
 
     // Test that form fields can be filled
-    fireEvent.change(screen.getByLabelText(/full name/i), { target: { value: 'John Doe' } })
-    fireEvent.change(screen.getByLabelText(/email address/i), { target: { value: 'john@example.com' } })
-    fireEvent.change(screen.getByLabelText(/^password/i), { target: { value: 'password123' } })
-    fireEvent.change(screen.getByLabelText(/confirm password/i), { target: { value: 'password123' } })
+    fireEvent.change(screen.getByLabelText(/full name/i), {
+      target: { value: 'John Doe' },
+    })
+    fireEvent.change(screen.getByLabelText(/email address/i), {
+      target: { value: 'john@example.com' },
+    })
+    fireEvent.change(screen.getByLabelText(/^password/i), {
+      target: { value: 'password123' },
+    })
+    fireEvent.change(screen.getByLabelText(/confirm password/i), {
+      target: { value: 'password123' },
+    })
 
     // Verify values are set
     expect(screen.getByDisplayValue('John Doe')).toBeInTheDocument()
     expect(screen.getByDisplayValue('john@example.com')).toBeInTheDocument()
     // Check password field specifically by ID since there are two password fields
     expect(screen.getByLabelText(/^password/i)).toHaveValue('password123')
-    expect(screen.getByLabelText(/confirm password/i)).toHaveValue('password123')
+    expect(screen.getByLabelText(/confirm password/i)).toHaveValue(
+      'password123'
+    )
   })
 
   it('validates password length on form submission', async () => {
     render(<RegisterForm />)
 
     // Fill in other required fields to isolate password validation
-    fireEvent.change(screen.getByLabelText(/full name/i), { target: { value: 'John Doe' } })
-    fireEvent.change(screen.getByLabelText(/email address/i), { target: { value: 'john@example.com' } })
-    fireEvent.change(screen.getByLabelText(/^password/i), { target: { value: '123' } })
-    fireEvent.change(screen.getByLabelText(/confirm password/i), { target: { value: '123' } })
+    fireEvent.change(screen.getByLabelText(/full name/i), {
+      target: { value: 'John Doe' },
+    })
+    fireEvent.change(screen.getByLabelText(/email address/i), {
+      target: { value: 'john@example.com' },
+    })
+    fireEvent.change(screen.getByLabelText(/^password/i), {
+      target: { value: '123' },
+    })
+    fireEvent.change(screen.getByLabelText(/confirm password/i), {
+      target: { value: '123' },
+    })
 
     const submitButton = screen.getByRole('button', { name: /create account/i })
     fireEvent.click(submitButton)
 
     await waitFor(() => {
-      expect(screen.getByText('Password must be at least 8 characters')).toBeInTheDocument()
+      expect(
+        screen.getByText('Password must be at least 8 characters')
+      ).toBeInTheDocument()
     })
   })
 
@@ -92,10 +116,18 @@ describe('RegisterForm', () => {
     render(<RegisterForm />)
 
     // Fill in other required fields to isolate password confirmation validation
-    fireEvent.change(screen.getByLabelText(/full name/i), { target: { value: 'John Doe' } })
-    fireEvent.change(screen.getByLabelText(/email address/i), { target: { value: 'john@example.com' } })
-    fireEvent.change(screen.getByLabelText(/^password/i), { target: { value: 'password123' } })
-    fireEvent.change(screen.getByLabelText(/confirm password/i), { target: { value: 'different123' } })
+    fireEvent.change(screen.getByLabelText(/full name/i), {
+      target: { value: 'John Doe' },
+    })
+    fireEvent.change(screen.getByLabelText(/email address/i), {
+      target: { value: 'john@example.com' },
+    })
+    fireEvent.change(screen.getByLabelText(/^password/i), {
+      target: { value: 'password123' },
+    })
+    fireEvent.change(screen.getByLabelText(/confirm password/i), {
+      target: { value: 'different123' },
+    })
 
     const submitButton = screen.getByRole('button', { name: /create account/i })
     fireEvent.click(submitButton)
@@ -108,16 +140,27 @@ describe('RegisterForm', () => {
   it('submits form with valid data', async () => {
     ;(global.fetch as jest.Mock).mockResolvedValueOnce({
       ok: true,
-      json: async () => ({ message: 'User created successfully', user: { id: '1' } }),
+      json: async () => ({
+        message: 'User created successfully',
+        user: { id: '1' },
+      }),
     })
 
     render(<RegisterForm />)
 
     // Fill in form
-    fireEvent.change(screen.getByLabelText(/full name/i), { target: { value: 'John Doe' } })
-    fireEvent.change(screen.getByLabelText(/email address/i), { target: { value: 'john@example.com' } })
-    fireEvent.change(screen.getByLabelText(/^password/i), { target: { value: 'password123' } })
-    fireEvent.change(screen.getByLabelText(/confirm password/i), { target: { value: 'password123' } })
+    fireEvent.change(screen.getByLabelText(/full name/i), {
+      target: { value: 'John Doe' },
+    })
+    fireEvent.change(screen.getByLabelText(/email address/i), {
+      target: { value: 'john@example.com' },
+    })
+    fireEvent.change(screen.getByLabelText(/^password/i), {
+      target: { value: 'password123' },
+    })
+    fireEvent.change(screen.getByLabelText(/confirm password/i), {
+      target: { value: 'password123' },
+    })
 
     const submitButton = screen.getByRole('button', { name: /create account/i })
     fireEvent.click(submitButton)
@@ -137,7 +180,9 @@ describe('RegisterForm', () => {
     })
 
     await waitFor(() => {
-      expect(mockPush).toHaveBeenCalledWith('/auth/signin?message=Registration successful! Please sign in.')
+      expect(mockPush).toHaveBeenCalledWith(
+        '/auth/signin?message=Registration successful! Please sign in.'
+      )
     })
   })
 
@@ -150,16 +195,26 @@ describe('RegisterForm', () => {
     render(<RegisterForm />)
 
     // Fill in form
-    fireEvent.change(screen.getByLabelText(/full name/i), { target: { value: 'John Doe' } })
-    fireEvent.change(screen.getByLabelText(/email address/i), { target: { value: 'john@example.com' } })
-    fireEvent.change(screen.getByLabelText(/^password/i), { target: { value: 'password123' } })
-    fireEvent.change(screen.getByLabelText(/confirm password/i), { target: { value: 'password123' } })
+    fireEvent.change(screen.getByLabelText(/full name/i), {
+      target: { value: 'John Doe' },
+    })
+    fireEvent.change(screen.getByLabelText(/email address/i), {
+      target: { value: 'john@example.com' },
+    })
+    fireEvent.change(screen.getByLabelText(/^password/i), {
+      target: { value: 'password123' },
+    })
+    fireEvent.change(screen.getByLabelText(/confirm password/i), {
+      target: { value: 'password123' },
+    })
 
     const submitButton = screen.getByRole('button', { name: /create account/i })
     fireEvent.click(submitButton)
 
     await waitFor(() => {
-      expect(screen.getByText('User with this email already exists')).toBeInTheDocument()
+      expect(
+        screen.getByText('User with this email already exists')
+      ).toBeInTheDocument()
     })
   })
 

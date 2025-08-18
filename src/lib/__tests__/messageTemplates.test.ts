@@ -10,10 +10,12 @@ describe('messageTemplates', () => {
   describe('getTemplatesByCategory', () => {
     it('should return templates for borrowing_request category', () => {
       const templates = getTemplatesByCategory('borrowing_request')
-      
+
       expect(templates.length).toBeGreaterThan(0)
-      expect(templates.every(t => t.category === 'borrowing_request')).toBe(true)
-      
+      expect(templates.every(t => t.category === 'borrowing_request')).toBe(
+        true
+      )
+
       // Check that we have the expected templates
       const templateIds = templates.map(t => t.id)
       expect(templateIds).toContain('borrow_polite')
@@ -23,13 +25,15 @@ describe('messageTemplates', () => {
 
     it('should return templates for follow_up category', () => {
       const templates = getTemplatesByCategory('follow_up')
-      
+
       expect(templates.length).toBeGreaterThan(0)
       expect(templates.every(t => t.category === 'follow_up')).toBe(true)
     })
 
     it('should return empty array for non-existent category', () => {
-      const templates = getTemplatesByCategory('non_existent' as 'borrowing_request')
+      const templates = getTemplatesByCategory(
+        'non_existent' as 'borrowing_request'
+      )
       expect(templates).toEqual([])
     })
   })
@@ -37,7 +41,7 @@ describe('messageTemplates', () => {
   describe('getTemplateById', () => {
     it('should return template by id', () => {
       const template = getTemplateById('borrow_polite')
-      
+
       expect(template).toBeDefined()
       expect(template?.id).toBe('borrow_polite')
       expect(template?.category).toBe('borrowing_request')
@@ -92,22 +96,28 @@ describe('messageTemplates', () => {
 
   describe('extractTemplateVariables', () => {
     it('should extract variables from template', () => {
-      const template = 'Hi {ownerName}, I would like to borrow your {toolName} from {startDate} to {endDate}.'
-      
+      const template =
+        'Hi {ownerName}, I would like to borrow your {toolName} from {startDate} to {endDate}.'
+
       const variables = extractTemplateVariables(template)
-      expect(variables).toEqual(['ownerName', 'toolName', 'startDate', 'endDate'])
+      expect(variables).toEqual([
+        'ownerName',
+        'toolName',
+        'startDate',
+        'endDate',
+      ])
     })
 
     it('should handle duplicate variables', () => {
       const template = '{name} said {name} likes {toolName}'
-      
+
       const variables = extractTemplateVariables(template)
       expect(variables).toEqual(['name', 'name', 'toolName'])
     })
 
     it('should return empty array for template with no variables', () => {
       const template = 'This is a plain text message.'
-      
+
       const variables = extractTemplateVariables(template)
       expect(variables).toEqual([])
     })
@@ -129,7 +139,7 @@ describe('messageTemplates', () => {
         expect(template).toHaveProperty('title')
         expect(template).toHaveProperty('content')
         expect(template).toHaveProperty('variables')
-        
+
         expect(typeof template.id).toBe('string')
         expect(typeof template.category).toBe('string')
         expect(typeof template.title).toBe('string')
@@ -148,7 +158,7 @@ describe('messageTemplates', () => {
       messageTemplates.forEach(template => {
         const extractedVars = extractTemplateVariables(template.content)
         const uniqueExtractedVars = [...new Set(extractedVars)]
-        
+
         // All variables in the template should be in the variables array
         uniqueExtractedVars.forEach(variable => {
           expect(template.variables).toContain(variable)
@@ -157,8 +167,14 @@ describe('messageTemplates', () => {
     })
 
     it('should have valid category values', () => {
-      const validCategories = ['borrowing_request', 'follow_up', 'thank_you', 'reminder', 'general']
-      
+      const validCategories = [
+        'borrowing_request',
+        'follow_up',
+        'thank_you',
+        'reminder',
+        'general',
+      ]
+
       messageTemplates.forEach(template => {
         expect(validCategories).toContain(template.category)
       })
@@ -168,7 +184,7 @@ describe('messageTemplates', () => {
   describe('specific template content validation', () => {
     it('should have polite borrowing request template with correct variables', () => {
       const template = getTemplateById('borrow_polite')
-      
+
       expect(template).toBeDefined()
       expect(template?.variables).toContain('ownerName')
       expect(template?.variables).toContain('toolName')
@@ -180,7 +196,7 @@ describe('messageTemplates', () => {
 
     it('should have thank you template with correct variables', () => {
       const template = getTemplateById('thank_you_approval')
-      
+
       expect(template).toBeDefined()
       expect(template?.variables).toContain('toolName')
       expect(template?.content).toContain('{toolName}')

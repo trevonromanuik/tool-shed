@@ -32,12 +32,9 @@ export async function POST(
     return NextResponse.json({ success: true })
   } catch (error) {
     console.error('Error marking messages as read:', error)
-    
+
     if (error instanceof z.ZodError) {
-      return NextResponse.json(
-        formatZodError(error),
-        { status: 400 }
-      )
+      return NextResponse.json(formatZodError(error), { status: 400 })
     }
 
     if (error instanceof Error && error.message.includes('not a participant')) {

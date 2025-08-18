@@ -28,8 +28,12 @@ import { GET, PATCH, DELETE } from './route'
 import { getServerSession } from 'next-auth'
 import { MessagingService } from '@/lib/services/messaging'
 
-const mockGetServerSession = getServerSession as jest.MockedFunction<typeof getServerSession>
-const mockMessagingService = MessagingService as jest.Mocked<typeof MessagingService>
+const mockGetServerSession = getServerSession as jest.MockedFunction<
+  typeof getServerSession
+>
+const mockMessagingService = MessagingService as jest.Mocked<
+  typeof MessagingService
+>
 
 describe('/api/conversations/[id]', () => {
   beforeEach(() => {
@@ -90,17 +94,21 @@ describe('/api/conversations/[id]', () => {
 
       mockMessagingService.getMessages.mockResolvedValue(mockMessages)
 
-      const request = new NextRequest('http://localhost:3000/api/conversations/conv1')
+      const request = new NextRequest(
+        'http://localhost:3000/api/conversations/conv1'
+      )
       const params = Promise.resolve({ id: 'conv1' })
       const response = await GET(request, { params })
       const data = await response.json()
 
       expect(response.status).toBe(200)
-      expect(data).toEqual(mockMessages.map((msg) => ({
-        ...msg,
-        createdAt: msg.createdAt.toISOString(),
-        updatedAt: msg.updatedAt.toISOString(),
-      })))
+      expect(data).toEqual(
+        mockMessages.map(msg => ({
+          ...msg,
+          createdAt: msg.createdAt.toISOString(),
+          updatedAt: msg.updatedAt.toISOString(),
+        }))
+      )
       expect(mockMessagingService.getMessages).toHaveBeenCalledWith({
         conversationId: 'conv1',
         userId: 'user1',
@@ -118,7 +126,9 @@ describe('/api/conversations/[id]', () => {
 
       mockMessagingService.getMessages.mockResolvedValue([])
 
-      const request = new NextRequest('http://localhost:3000/api/conversations/conv1?limit=10&offset=20&beforeMessageId=msg5')
+      const request = new NextRequest(
+        'http://localhost:3000/api/conversations/conv1?limit=10&offset=20&beforeMessageId=msg5'
+      )
       const params = Promise.resolve({ id: 'conv1' })
       const response = await GET(request, { params })
 
@@ -135,7 +145,9 @@ describe('/api/conversations/[id]', () => {
     it('should return 401 when not authenticated', async () => {
       mockGetServerSession.mockResolvedValue(null)
 
-      const request = new NextRequest('http://localhost:3000/api/conversations/conv1')
+      const request = new NextRequest(
+        'http://localhost:3000/api/conversations/conv1'
+      )
       const params = Promise.resolve({ id: 'conv1' })
       const response = await GET(request, { params })
       const data = await response.json()
@@ -150,9 +162,13 @@ describe('/api/conversations/[id]', () => {
       }
       mockGetServerSession.mockResolvedValue(mockSession)
 
-      mockMessagingService.getMessages.mockRejectedValue(new Error('Service error'))
+      mockMessagingService.getMessages.mockRejectedValue(
+        new Error('Service error')
+      )
 
-      const request = new NextRequest('http://localhost:3000/api/conversations/conv1')
+      const request = new NextRequest(
+        'http://localhost:3000/api/conversations/conv1'
+      )
       const params = Promise.resolve({ id: 'conv1' })
       const response = await GET(request, { params })
       const data = await response.json()
@@ -179,19 +195,24 @@ describe('/api/conversations/[id]', () => {
         updatedAt: new Date('2025-08-17T22:16:26.771Z'),
       }
 
-      mockMessagingService.archiveConversation.mockResolvedValue(mockConversation)
+      mockMessagingService.archiveConversation.mockResolvedValue(
+        mockConversation
+      )
 
       const requestBody = {
         archive: true,
       }
 
-      const request = new NextRequest('http://localhost:3000/api/conversations/conv1', {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(requestBody),
-      })
+      const request = new NextRequest(
+        'http://localhost:3000/api/conversations/conv1',
+        {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(requestBody),
+        }
+      )
 
       const params = Promise.resolve({ id: 'conv1' })
       const response = await PATCH(request, { params })
@@ -203,7 +224,11 @@ describe('/api/conversations/[id]', () => {
         createdAt: mockConversation.createdAt.toISOString(),
         updatedAt: mockConversation.updatedAt.toISOString(),
       })
-      expect(mockMessagingService.archiveConversation).toHaveBeenCalledWith('conv1', 'user1', true)
+      expect(mockMessagingService.archiveConversation).toHaveBeenCalledWith(
+        'conv1',
+        'user1',
+        true
+      )
     })
 
     it('should unarchive a conversation', async () => {
@@ -222,19 +247,24 @@ describe('/api/conversations/[id]', () => {
         updatedAt: new Date(),
       }
 
-      mockMessagingService.archiveConversation.mockResolvedValue(mockConversation)
+      mockMessagingService.archiveConversation.mockResolvedValue(
+        mockConversation
+      )
 
       const requestBody = {
         archive: false,
       }
 
-      const request = new NextRequest('http://localhost:3000/api/conversations/conv1', {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(requestBody),
-      })
+      const request = new NextRequest(
+        'http://localhost:3000/api/conversations/conv1',
+        {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(requestBody),
+        }
+      )
 
       const params = Promise.resolve({ id: 'conv1' })
       const response = await PATCH(request, { params })
@@ -246,16 +276,23 @@ describe('/api/conversations/[id]', () => {
         createdAt: mockConversation.createdAt.toISOString(),
         updatedAt: mockConversation.updatedAt.toISOString(),
       })
-      expect(mockMessagingService.archiveConversation).toHaveBeenCalledWith('conv1', 'user1', false)
+      expect(mockMessagingService.archiveConversation).toHaveBeenCalledWith(
+        'conv1',
+        'user1',
+        false
+      )
     })
 
     it('should return 401 when not authenticated', async () => {
       mockGetServerSession.mockResolvedValue(null)
 
-      const request = new NextRequest('http://localhost:3000/api/conversations/conv1', {
-        method: 'PATCH',
-        body: JSON.stringify({ archive: true }),
-      })
+      const request = new NextRequest(
+        'http://localhost:3000/api/conversations/conv1',
+        {
+          method: 'PATCH',
+          body: JSON.stringify({ archive: true }),
+        }
+      )
 
       const params = Promise.resolve({ id: 'conv1' })
       const response = await PATCH(request, { params })
@@ -275,10 +312,13 @@ describe('/api/conversations/[id]', () => {
         archive: 'invalid', // Should be boolean
       }
 
-      const request = new NextRequest('http://localhost:3000/api/conversations/conv1', {
-        method: 'PATCH',
-        body: JSON.stringify(requestBody),
-      })
+      const request = new NextRequest(
+        'http://localhost:3000/api/conversations/conv1',
+        {
+          method: 'PATCH',
+          body: JSON.stringify(requestBody),
+        }
+      )
 
       const params = Promise.resolve({ id: 'conv1' })
       const response = await PATCH(request, { params })
@@ -308,9 +348,12 @@ describe('/api/conversations/[id]', () => {
       }
       mockMessagingService.leaveConversation.mockResolvedValue(mockParticipant)
 
-      const request = new NextRequest('http://localhost:3000/api/conversations/conv1', {
-        method: 'DELETE',
-      })
+      const request = new NextRequest(
+        'http://localhost:3000/api/conversations/conv1',
+        {
+          method: 'DELETE',
+        }
+      )
 
       const params = Promise.resolve({ id: 'conv1' })
       const response = await DELETE(request, { params })
@@ -318,15 +361,21 @@ describe('/api/conversations/[id]', () => {
 
       expect(response.status).toBe(200)
       expect(data).toEqual({ success: true })
-      expect(mockMessagingService.leaveConversation).toHaveBeenCalledWith('conv1', 'user1')
+      expect(mockMessagingService.leaveConversation).toHaveBeenCalledWith(
+        'conv1',
+        'user1'
+      )
     })
 
     it('should return 401 when not authenticated', async () => {
       mockGetServerSession.mockResolvedValue(null)
 
-      const request = new NextRequest('http://localhost:3000/api/conversations/conv1', {
-        method: 'DELETE',
-      })
+      const request = new NextRequest(
+        'http://localhost:3000/api/conversations/conv1',
+        {
+          method: 'DELETE',
+        }
+      )
 
       const params = Promise.resolve({ id: 'conv1' })
       const response = await DELETE(request, { params })
@@ -342,11 +391,16 @@ describe('/api/conversations/[id]', () => {
       }
       mockGetServerSession.mockResolvedValue(mockSession)
 
-      mockMessagingService.leaveConversation.mockRejectedValue(new Error('Service error'))
+      mockMessagingService.leaveConversation.mockRejectedValue(
+        new Error('Service error')
+      )
 
-      const request = new NextRequest('http://localhost:3000/api/conversations/conv1', {
-        method: 'DELETE',
-      })
+      const request = new NextRequest(
+        'http://localhost:3000/api/conversations/conv1',
+        {
+          method: 'DELETE',
+        }
+      )
 
       const params = Promise.resolve({ id: 'conv1' })
       const response = await DELETE(request, { params })

@@ -3,49 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
-
-interface Conversation {
-  id: string
-  title?: string
-  toolId?: string
-  isArchived: boolean
-  createdAt: string
-  updatedAt: string
-  participants: Array<{
-    id: string
-    userId: string
-    user: {
-      id: string
-      name: string
-      profileImage?: string
-    }
-  }>
-  messages: Array<{
-    id: string
-    content: string
-    senderId: string
-    messageType: string
-    createdAt: string
-    sender: {
-      id: string
-      name: string
-    }
-  }>
-  tool?: {
-    id: string
-    name: string
-    images: string[]
-  }
-  _count: {
-    messages: number
-  }
-}
-
-interface ConversationListProps {
-  currentUserId: string
-  selectedConversationId?: string
-  onConversationSelect: (conversationId: string) => void
-}
+import type { Conversation, ConversationListProps } from '@/app/types'
 
 export default function ConversationList({
   currentUserId,
@@ -65,7 +23,7 @@ export default function ConversationList({
     try {
       setLoading(true)
       const response = await fetch('/api/conversations')
-      
+
       if (!response.ok) {
         throw new Error('Failed to fetch conversations')
       }
@@ -73,7 +31,9 @@ export default function ConversationList({
       const data = await response.json()
       setConversations(data)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load conversations')
+      setError(
+        err instanceof Error ? err.message : 'Failed to load conversations'
+      )
     } finally {
       setLoading(false)
     }
@@ -89,7 +49,8 @@ export default function ConversationList({
         hour: '2-digit',
         minute: '2-digit',
       })
-    } else if (diffInHours < 168) { // 7 days
+    } else if (diffInHours < 168) {
+      // 7 days
       return date.toLocaleDateString('en-US', { weekday: 'short' })
     } else {
       return date.toLocaleDateString('en-US', {
@@ -151,7 +112,9 @@ export default function ConversationList({
   const getUnreadCount = (conversation: Conversation) => {
     // This would be calculated based on the user's last read timestamp
     // For now, we'll use the _count.messages as a placeholder
-    return conversation._count.messages > 0 ? Math.min(conversation._count.messages, 99) : 0
+    return conversation._count.messages > 0
+      ? Math.min(conversation._count.messages, 99)
+      : 0
   }
 
   if (loading) {
@@ -174,12 +137,26 @@ export default function ConversationList({
     return (
       <div className="h-full flex flex-col items-center justify-center p-6 text-center">
         <div className="text-gray-400 mb-4">
-          <svg className="w-16 h-16 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+          <svg
+            className="w-16 h-16 mx-auto"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={1}
+              d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+            />
           </svg>
         </div>
-        <h3 className="text-lg font-medium text-gray-900 mb-2">No conversations yet</h3>
-        <p className="text-gray-500 mb-4">Start borrowing tools to begin conversations with other users.</p>
+        <h3 className="text-lg font-medium text-gray-900 mb-2">
+          No conversations yet
+        </h3>
+        <p className="text-gray-500 mb-4">
+          Start borrowing tools to begin conversations with other users.
+        </p>
         <button
           onClick={() => router.push('/tools')}
           className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -197,7 +174,7 @@ export default function ConversationList({
       </div>
 
       <div className="divide-y divide-gray-200">
-        {conversations.map((conversation) => {
+        {conversations.map(conversation => {
           const otherParticipants = getOtherParticipants(conversation)
           const isSelected = conversation.id === selectedConversationId
           const unreadCount = getUnreadCount(conversation)
@@ -213,7 +190,8 @@ export default function ConversationList({
               <div className="flex items-start space-x-3">
                 {/* Avatar */}
                 <div className="flex-shrink-0">
-                  {otherParticipants.length === 1 && otherParticipants[0].user.profileImage ? (
+                  {otherParticipants.length === 1 &&
+                  otherParticipants[0].user.profileImage ? (
                     <Image
                       src={otherParticipants[0].user.profileImage}
                       alt={otherParticipants[0].user.name}
@@ -224,7 +202,9 @@ export default function ConversationList({
                   ) : (
                     <div className="w-10 h-10 bg-gray-300 rounded-full flex items-center justify-center">
                       <span className="text-gray-600 font-medium text-sm">
-                        {getConversationTitle(conversation).charAt(0).toUpperCase()}
+                        {getConversationTitle(conversation)
+                          .charAt(0)
+                          .toUpperCase()}
                       </span>
                     </div>
                   )}
@@ -255,8 +235,18 @@ export default function ConversationList({
                   {/* Tool indicator */}
                   {conversation.tool && (
                     <div className="flex items-center mt-2 text-xs text-blue-600">
-                      <svg className="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                      <svg
+                        className="w-3 h-3 mr-1"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"
+                        />
                       </svg>
                       About {conversation.tool.name}
                     </div>
