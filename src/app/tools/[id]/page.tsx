@@ -35,6 +35,7 @@ export default function ToolDetailPage() {
   const [error, setError] = useState<string | null>(null)
   const [currentImageIndex, setCurrentImageIndex] = useState(0)
   const [showBorrowModal, setShowBorrowModal] = useState(false)
+  const [imageError, setImageError] = useState(false)
 
   const toolId = params?.id as string
 
@@ -83,6 +84,38 @@ export default function ToolDetailPage() {
     // TODO: Implement messaging functionality
     console.log('Contact owner:', tool?.owner.id)
   }
+  const handleToggleAvailability = async () => {
+    if (!tool) return
+    try {
+      const res = await fetch(`/api/tools/${tool.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ isAvailable: !tool.isAvailable }),
+      })
+      if (res.ok) {
+        const data = await res.json()
+        setTool(data.tool)
+      }
+    } catch (e) {
+      console.error('Failed to toggle availability', e)
+    }
+  }
+
+  const handleDeleteTool = async () => {
+    if (!confirm('Delete this tool? This cannot be undone.')) return
+    try {
+      const res = await fetch(`/api/tools/${tool?.id}`, { method: 'DELETE' })
+      const data = await res.json()
+      if (res.ok) {
+        router.push('/my-tools')
+      } else {
+        alert(data.error || 'Failed to delete tool')
+      }
+    } catch (e) {
+      console.error('Failed to delete tool', e)
+      alert('Network error while deleting tool')
+    }
+  }
 
   const isOwner = session?.user?.id === tool?.owner.id
 
@@ -120,7 +153,7 @@ export default function ToolDetailPage() {
     .map(n => n[0])
     .join('')
     .toUpperCase()
-  const primaryImage = tool.images?.[0] || '/images/tool-placeholder.jpg'
+  const primaryImage = tool.images?.[currentImageIndex]
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -134,18 +167,27 @@ export default function ToolDetailPage() {
         {/* Image Gallery */}
         <div className="space-y-4">
           <div className="relative aspect-square rounded-lg overflow-hidden bg-muted">
-            <Image
-              src={primaryImage}
-              alt={tool.name}
-              fill
-              className="object-cover"
-              priority
-            />
+            {primaryImage && !imageError ? (
+              <Image
+                src={primaryImage}
+                alt={tool.name}
+                fill
+                className="object-cover"
+                priority
+                onError={() => setImageError(true)}
+              />
+            ) : (
+              <div className="absolute inset-0 flex items-center justify-center bg-muted">
+                <span className="text-muted-foreground">
+                  No Image Available
+                </span>
+              </div>
+            )}
 
             {/* Status Badge */}
             <div className="absolute top-4 left-4">
               <Badge
-                variant={tool.isAvailable ? 'default' : 'destructive'}
+                variant={tool.isAvailable ? 'default' : 'secondary'}
                 className="flex items-center space-x-1"
               >
                 {tool.isAvailable ? (
@@ -169,13 +211,17 @@ export default function ToolDetailPage() {
                       ? 'border-primary'
                       : 'border-transparent'
                   }`}
-                  onClick={() => setCurrentImageIndex(index)}
+                  onClick={() => {
+                    setImageError(false)
+                    setCurrentImageIndex(index)
+                  }}
                 >
                   <Image
                     src={image}
                     alt={`${tool.name} ${index + 1}`}
                     fill
                     className="object-cover"
+                    onError={() => setImageError(true)}
                   />
                 </button>
               ))}
@@ -197,7 +243,18 @@ export default function ToolDetailPage() {
                       Edit
                     </Button>
                   </Link>
-                  <Button size="sm" variant="outline">
+                  <Button
+                    size="sm"
+                    variant={tool.isAvailable ? 'secondary' : 'default'}
+                    onClick={handleToggleAvailability}
+                  >
+                    {tool.isAvailable ? 'Mark Unavailable' : 'Mark Available'}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={handleDeleteTool}
+                  >
                     <Trash2 className="h-4 w-4 mr-1" />
                     Delete
                   </Button>

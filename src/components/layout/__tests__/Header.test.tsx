@@ -71,7 +71,7 @@ describe('Header', () => {
     expect(categoriesLink).toHaveAttribute('href', '/categories')
 
     const requestsLink = screen.getByRole('link', { name: /tool requests/i })
-    expect(requestsLink).toHaveAttribute('href', '/requests')
+    expect(requestsLink).toHaveAttribute('href', '/tool-requests')
   })
 
   it('toggles mobile menu when hamburger button is clicked', () => {

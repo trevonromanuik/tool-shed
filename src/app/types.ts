@@ -67,6 +67,43 @@ export interface Tool {
   }
 }
 
+// ============================================================================
+// TOOL REQUEST TYPES
+// ============================================================================
+
+export type RequestStatus = 'ACTIVE' | 'FULFILLED' | 'EXPIRED' | 'CANCELLED'
+
+export interface ToolRequest {
+  id: string
+  title: string
+  description: string
+  category?: ToolCategory | null
+  categoryId?: string | null
+  images: string[]
+  neededFrom: string
+  neededUntil: string
+  status: RequestStatus
+  expiresAt: string
+  requester: ToolOwner
+  requesterId: string
+  responses?: ToolRequestResponse[]
+  createdAt: string
+  updatedAt: string
+  _count?: {
+    responses: number
+  }
+}
+
+export interface ToolRequestResponse {
+  id: string
+  requestId: string
+  toolId: string
+  message: string
+  proposedTerms?: string | null
+  createdAt: string
+  tool: Tool
+}
+
 export interface BorrowedTool {
   id: string
   borrowedAt: string
@@ -157,19 +194,6 @@ export interface Conversation {
   _count: {
     messages: number
   }
-}
-
-export interface MessageTemplate {
-  id: string
-  category:
-    | 'borrowing_request'
-    | 'follow_up'
-    | 'thank_you'
-    | 'reminder'
-    | 'general'
-  title: string
-  content: string
-  variables: string[] // Variables that can be replaced like {toolName}, {ownerName}, etc.
 }
 
 // ============================================================================

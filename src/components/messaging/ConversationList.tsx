@@ -1,8 +1,8 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
 import Image from 'next/image'
+import Link from 'next/link'
 import type { Conversation, ConversationListProps } from '@/app/types'
 
 export default function ConversationList({
@@ -10,7 +10,6 @@ export default function ConversationList({
   selectedConversationId,
   onConversationSelect,
 }: ConversationListProps) {
-  const router = useRouter()
   const [conversations, setConversations] = useState<Conversation[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -157,12 +156,12 @@ export default function ConversationList({
         <p className="text-gray-500 mb-4">
           Start borrowing tools to begin conversations with other users.
         </p>
-        <button
-          onClick={() => router.push('/tools')}
+        <Link
+          href="/browse"
           className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
         >
           Browse Tools
-        </button>
+        </Link>
       </div>
     )
   }

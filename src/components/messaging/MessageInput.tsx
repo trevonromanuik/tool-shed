@@ -2,24 +2,21 @@
 
 import { useState, useRef, useEffect } from 'react'
 import Image from 'next/image'
-import MessageTemplateSelector from './MessageTemplateSelector'
 
 interface MessageInputProps {
   onSendMessage: (content: string, images?: string[]) => void
   disabled?: boolean
   placeholder?: string
-  templateVariables?: Record<string, string>
 }
 
 export default function MessageInput({
   onSendMessage,
   disabled = false,
   placeholder = 'Type a message...',
-  templateVariables = {},
 }: MessageInputProps) {
   const [message, setMessage] = useState('')
   const [images, setImages] = useState<string[]>([])
-  const [showTemplates, setShowTemplates] = useState(false)
+
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
@@ -80,15 +77,6 @@ export default function MessageInput({
     setImages(prev => prev.filter((_, i) => i !== index))
   }
 
-  const handleTemplateSelect = (content: string) => {
-    setMessage(content)
-    setShowTemplates(false)
-    // Focus the textarea after template selection
-    setTimeout(() => {
-      textareaRef.current?.focus()
-    }, 100)
-  }
-
   return (
     <div className="border-t border-gray-200 bg-white p-4">
       {/* Image previews */}
@@ -115,29 +103,6 @@ export default function MessageInput({
       )}
 
       <form onSubmit={handleSubmit} className="flex items-end space-x-2">
-        {/* Template button */}
-        <button
-          type="button"
-          onClick={() => setShowTemplates(true)}
-          disabled={disabled}
-          className="flex-shrink-0 p-2 text-gray-400 hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 rounded-md disabled:opacity-50 disabled:cursor-not-allowed"
-          title="Use message template"
-        >
-          <svg
-            className="w-5 h-5"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-            />
-          </svg>
-        </button>
-
         {/* Image upload button */}
         <button
           type="button"
@@ -213,15 +178,6 @@ export default function MessageInput({
         <div className="mt-2 text-xs text-gray-500 text-right">
           {message.length}/1000 characters
         </div>
-      )}
-
-      {/* Message Template Selector */}
-      {showTemplates && (
-        <MessageTemplateSelector
-          onSelectTemplate={handleTemplateSelect}
-          onClose={() => setShowTemplates(false)}
-          defaultVariables={templateVariables}
-        />
       )}
     </div>
   )

@@ -27,7 +27,7 @@ export default function ToolCard({
 }: ToolCardProps) {
   const [imageError, setImageError] = useState(false)
 
-  const primaryImage = tool.images?.[0] || '/images/tool-placeholder.jpg'
+  const primaryImage = tool.images?.[0]
   const ownerInitials = tool.owner.name
     .split(' ')
     .map(n => n[0])
@@ -47,7 +47,7 @@ export default function ToolCard({
           <CardContent className="p-4">
             <div className="flex items-center space-x-3">
               <div className="relative w-16 h-16 rounded-lg overflow-hidden bg-muted flex-shrink-0">
-                {!imageError ? (
+                {primaryImage && !imageError ? (
                   <Image
                     src={primaryImage}
                     alt={tool.name}
@@ -96,7 +96,7 @@ export default function ToolCard({
       >
         <CardHeader className="p-0">
           <div className="relative aspect-[4/3] overflow-hidden rounded-t-lg">
-            {!imageError ? (
+            {primaryImage && !imageError ? (
               <Image
                 src={primaryImage}
                 alt={tool.name}
@@ -115,7 +115,7 @@ export default function ToolCard({
             {/* Status Badge */}
             <div className="absolute top-3 left-3">
               <Badge
-                variant={tool.isAvailable ? 'default' : 'destructive'}
+                variant={tool.isAvailable ? 'default' : 'secondary'}
                 className="text-xs"
               >
                 {tool.isAvailable ? 'Available' : 'Unavailable'}

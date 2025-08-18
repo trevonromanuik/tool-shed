@@ -163,12 +163,22 @@ export async function PUT(
             id: true,
             name: true,
             email: true,
+            bio: true,
+            location: true,
+            createdAt: true,
           },
         },
         category: {
           select: {
             id: true,
             name: true,
+            description: true,
+          },
+        },
+        _count: {
+          select: {
+            reviews: true,
+            borrowedTools: true,
           },
         },
       },

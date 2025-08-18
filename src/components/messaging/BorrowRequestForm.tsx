@@ -1,8 +1,12 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import MessageTemplateSelector from './MessageTemplateSelector'
+
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
+import { Label } from '@/components/ui/label'
 
 interface BorrowRequestFormProps {
   toolId: string
@@ -22,7 +26,6 @@ export default function BorrowRequestForm({
   const router = useRouter()
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [showTemplates, setShowTemplates] = useState(false)
 
   const [formData, setFormData] = useState({
     message: `Hi ${toolOwnerName}, I would like to borrow your ${toolName}. `,
@@ -32,7 +35,7 @@ export default function BorrowRequestForm({
   })
 
   // Set default dates (tomorrow and day after)
-  useState(() => {
+  useEffect(() => {
     const tomorrow = new Date()
     tomorrow.setDate(tomorrow.getDate() + 1)
     const dayAfter = new Date()
@@ -43,7 +46,7 @@ export default function BorrowRequestForm({
       proposedStartDate: tomorrow.toISOString().split('T')[0],
       proposedEndDate: dayAfter.toISOString().split('T')[0],
     }))
-  })
+  }, [])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -99,27 +102,8 @@ export default function BorrowRequestForm({
     setFormData(prev => ({ ...prev, [name]: value }))
   }
 
-  const handleTemplateSelect = (content: string) => {
-    setFormData(prev => ({ ...prev, message: content }))
-    setShowTemplates(false)
-  }
-
-  const getTemplateVariables = () => {
-    return {
-      ownerName: toolOwnerName,
-      toolName: toolName,
-      startDate: formData.proposedStartDate,
-      endDate: formData.proposedEndDate,
-    }
-  }
-
   return (
-    <div className="max-w-md mx-auto bg-white rounded-lg shadow-md p-6">
-      <h2 className="text-xl font-semibold mb-4">Request to Borrow</h2>
-      <p className="text-gray-600 mb-6">
-        Send a borrowing request to {toolOwnerName} for their {toolName}.
-      </p>
-
+    <div className="max-w-md mx-auto rounded-lg">
       {error && (
         <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
           {error}
@@ -129,41 +113,30 @@ export default function BorrowRequestForm({
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <div className="flex items-center justify-between mb-1">
-            <label
-              htmlFor="message"
-              className="block text-sm font-medium text-gray-700"
-            >
+            <Label htmlFor="message" className="block text-sm font-medium">
               Message *
-            </label>
-            <button
-              type="button"
-              onClick={() => setShowTemplates(true)}
-              className="text-xs text-blue-600 hover:text-blue-800 focus:outline-none"
-            >
-              📋 Use Template
-            </button>
+            </Label>
           </div>
-          <textarea
+          <Textarea
             id="message"
             name="message"
             value={formData.message}
             onChange={handleInputChange}
             required
             rows={4}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             placeholder="Explain why you need the tool and how you'll take care of it..."
           />
         </div>
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label
+            <Label
               htmlFor="proposedStartDate"
-              className="block text-sm font-medium text-gray-700 mb-1"
+              className="block text-sm font-medium mb-1"
             >
               Start Date *
-            </label>
-            <input
+            </Label>
+            <Input
               type="date"
               id="proposedStartDate"
               name="proposedStartDate"
@@ -171,18 +144,17 @@ export default function BorrowRequestForm({
               onChange={handleInputChange}
               required
               min={new Date().toISOString().split('T')[0]}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             />
           </div>
 
           <div>
-            <label
+            <Label
               htmlFor="proposedEndDate"
-              className="block text-sm font-medium text-gray-700 mb-1"
+              className="block text-sm font-medium mb-1"
             >
               End Date *
-            </label>
-            <input
+            </Label>
+            <Input
               type="date"
               id="proposedEndDate"
               name="proposedEndDate"
@@ -193,58 +165,44 @@ export default function BorrowRequestForm({
                 formData.proposedStartDate ||
                 new Date().toISOString().split('T')[0]
               }
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             />
           </div>
         </div>
 
         <div>
-          <label
+          <Label
             htmlFor="additionalNotes"
-            className="block text-sm font-medium text-gray-700 mb-1"
+            className="block text-sm font-medium mb-1"
           >
             Additional Notes
-          </label>
-          <textarea
+          </Label>
+          <Textarea
             id="additionalNotes"
             name="additionalNotes"
             value={formData.additionalNotes}
             onChange={handleInputChange}
             rows={3}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             placeholder="Any additional information or special requests..."
           />
         </div>
 
         <div className="flex gap-3 pt-4">
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="flex-1 bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
+          <Button type="submit" disabled={isSubmitting} className="flex-1">
             {isSubmitting ? 'Sending...' : 'Send Request'}
-          </button>
+          </Button>
 
           {onCancel && (
-            <button
+            <Button
               type="button"
+              variant="outline"
               onClick={onCancel}
-              className="flex-1 bg-gray-300 text-gray-700 py-2 px-4 rounded-md hover:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
+              className="flex-1"
             >
               Cancel
-            </button>
+            </Button>
           )}
         </div>
       </form>
-
-      {/* Message Template Selector */}
-      {showTemplates && (
-        <MessageTemplateSelector
-          onSelectTemplate={handleTemplateSelect}
-          onClose={() => setShowTemplates(false)}
-          defaultVariables={getTemplateVariables()}
-        />
-      )}
     </div>
   )
 }

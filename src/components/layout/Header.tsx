@@ -5,6 +5,13 @@ import { useState } from 'react'
 import { useSession, signOut } from 'next-auth/react'
 import ThemeToggle from '@/components/ui/ThemeToggle'
 import NotificationBell from '@/components/notifications/NotificationBell'
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+} from '@/components/ui/dropdown-menu'
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
@@ -41,7 +48,7 @@ export default function Header() {
               Categories
             </Link>
             <Link
-              href="/requests"
+              href="/tool-requests"
               className="text-muted-foreground hover:text-foreground transition-colors"
             >
               Tool Requests
@@ -76,42 +83,44 @@ export default function Header() {
                   Messages
                 </Link>
                 <NotificationBell />
-                <div className="relative group">
-                  <button className="w-8 h-8 bg-secondary rounded-full flex items-center justify-center cursor-pointer">
-                    <span className="text-secondary-foreground text-sm font-medium">
-                      {session.user?.name?.[0]?.toUpperCase() || 'U'}
-                    </span>
-                  </button>
-                  <div className="absolute right-0 mt-2 w-48 bg-card border border-border rounded-md shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
-                    <div className="py-1">
-                      <Link
-                        href="/profile"
-                        className="block px-4 py-2 text-sm text-foreground hover:bg-muted"
-                      >
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button className="w-8 h-8 bg-secondary rounded-full flex items-center justify-center cursor-pointer">
+                      <span className="text-secondary-foreground text-sm font-medium">
+                        {session.user?.name?.[0]?.toUpperCase() || 'U'}
+                      </span>
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-48">
+                    <DropdownMenuItem asChild>
+                      <Link href="/profile" className="w-full cursor-pointer">
                         Profile
                       </Link>
-                      <Link
-                        href="/dashboard"
-                        className="block px-4 py-2 text-sm text-foreground hover:bg-muted"
-                      >
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link href="/dashboard" className="w-full cursor-pointer">
                         Dashboard
                       </Link>
-                      <Link
-                        href="/my-tools"
-                        className="block px-4 py-2 text-sm text-foreground hover:bg-muted"
-                      >
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link href="/my-tools" className="w-full cursor-pointer">
                         My Tools
                       </Link>
-                      <hr className="my-1 border-border" />
-                      <button
-                        onClick={() => signOut()}
-                        className="block w-full text-left px-4 py-2 text-sm text-foreground hover:bg-muted"
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem asChild>
+                      <span
+                        className="w-full cursor-pointer"
+                        onClick={e => {
+                          e.preventDefault()
+                          signOut()
+                        }}
                       >
                         Sign Out
-                      </button>
-                    </div>
-                  </div>
-                </div>
+                      </span>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </>
             ) : (
               <>
@@ -183,7 +192,7 @@ export default function Header() {
                 Categories
               </Link>
               <Link
-                href="/requests"
+                href="/tool-requests"
                 className="text-muted-foreground hover:text-foreground transition-colors"
                 onClick={() => setIsMenuOpen(false)}
               >
